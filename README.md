@@ -1,5 +1,7 @@
 # Complaint Triage Service
 
+![tests](https://github.com/brandonwaltersai/ai-service-delivery/actions/workflows/tests.yml/badge.svg)
+
 A text-classification service that routes incoming customer complaints to
 the right product team — trained on the CFPB's public Consumer Complaint
 Database, served as a FastAPI endpoint with a built-in low-confidence
