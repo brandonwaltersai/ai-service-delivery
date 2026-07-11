@@ -45,7 +45,8 @@ real, auditable answer, not a black box.
 
 Full per-class breakdown, including where it's weak (small classes) and why:
 [`docs/results.md`](docs/results.md). Governance notes, limitations, and
-intended use: [`docs/model_card.md`](docs/model_card.md).
+intended use: [`docs/model_card.md`](docs/model_card.md). How this was
+actually delivered — charter, milestones, risk log: [`docs/delivery_case_study.md`](docs/delivery_case_study.md).
 
 ## What this demonstrates
 
