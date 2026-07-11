@@ -1,0 +1,50 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi.testclient import TestClient
+
+from src.app import app
+
+client = TestClient(app)
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ok"
+    assert r.json()["model_loaded"] is True
+
+
+def test_predict_mortgage():
+    r = client.post("/predict", json={
+        "narrative": "My mortgage servicer is refusing to apply my monthly payment correctly and is threatening foreclosure."
+    })
+    assert r.status_code == 200
+    body = r.json()
+    assert body["predicted_label"] == "Mortgage"
+    assert 0.0 <= body["confidence"] <= 1.0
+    assert len(body["top_k"]) == 3
+
+
+def test_predict_credit_reporting():
+    r = client.post("/predict", json={
+        "narrative": "There is incorrect information on my credit report that does not belong to me and the bureau won't remove it."
+    })
+    assert r.status_code == 200
+    assert r.json()["predicted_label"] == "Credit reporting"
+
+
+def test_predict_returns_low_confidence_flag():
+    r = client.post("/predict", json={"narrative": "hello"})
+    assert r.status_code == 200
+    assert "low_confidence" in r.json()
+
+
+def test_metrics_endpoint():
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["n_classes"] == 9
+    assert body["model_macro_f1"] > body["baseline_macro_f1"]

@@ -1,0 +1,93 @@
+# Complaint Triage Service
+
+A text-classification service that routes incoming customer complaints to
+the right product team — trained on the CFPB's public Consumer Complaint
+Database, served as a FastAPI endpoint with a built-in low-confidence
+escalation flag.
+
+## The problem
+
+Support teams that handle high volume across multiple product lines lose
+time to manual triage — someone has to read each complaint and decide which
+queue it belongs in before anyone can act on it. That's slow, inconsistent
+across reviewers, and doesn't scale. The goal here isn't to replace that
+judgment call, it's to make the *first pass* automatic and flag the cases
+the model isn't sure about, so human attention goes where it's actually needed.
+
+## The data
+
+CFPB publishes its full complaint database (7GB+, millions of rows) at
+[consumerfinance.gov](https://www.consumerfinance.gov/data-research/consumer-complaints/).
+For this project I pulled a ~131K-row sample via byte-range requests across
+three points in the bulk file (to avoid any single time period dominating),
+kept the ~24% of complaints with a consumer-submitted narrative (the rest
+are narrative-withheld for privacy), consolidated CFPB's several historical
+renamings of the same product categories, and capped the largest classes so
+"credit reporting" — the single largest category by volume — doesn't drown
+out everything else. Final training set: **12,798 rows across 9 categories**.
+
+Full data lineage: [`src/data_prep.py`](src/data_prep.py).
+
+## The model
+
+TF-IDF (unigrams + bigrams) → logistic regression, class-balanced. Chosen
+over a fine-tuned transformer on purpose: sub-second CPU inference, no
+hosting/GPU dependency, and a linear model's coefficients are directly
+inspectable — worth more than a few points of accuracy when the workflow is
+adjacent to consumer complaint handling and "why did it route here" needs a
+real, auditable answer, not a black box.
+
+## Results
+
+| | Baseline (majority class) | Model |
+|---|---:|---:|
+| Macro F1 | 0.042 | **0.760** |
+
+Full per-class breakdown, including where it's weak (small classes) and why:
+[`docs/results.md`](docs/results.md). Governance notes, limitations, and
+intended use: [`docs/model_card.md`](docs/model_card.md).
+
+## What this demonstrates
+
+Same governance instinct as [`rag-capstone-qa`](https://github.com/brandonwaltersai/rag-capstone-qa):
+a `low_confidence` flag on every prediction (threshold 0.35) means weak
+routing decisions get surfaced for human review instead of silently acted
+on. The model card documents exactly where the classifier is weakest
+(the smallest class, by training volume) rather than only reporting the
+aggregate score — an aggregate F1 alone would hide that.
+
+## Project structure
+
+```
+src/
+  data_prep.py   raw CFPB sample -> cleaned, labeled, balanced training set
+  train.py       TF-IDF + logistic regression training + evaluation
+  app.py         FastAPI service: /predict, /metrics, /health
+tests/
+  test_api.py    API tests against the real trained model
+docs/
+  results.md     full evaluation results
+  model_card.md  scope, limitations, governance notes
+data/
+  complaints_clean.csv   the actual training set used (public-domain data)
+```
+
+## Running it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.train              # trains the model (data/complaints_clean.csv already included)
+uvicorn src.app:app --reload     # serves on localhost:8000
+python -m pytest tests/ -v
+```
+
+Or via Docker: `docker build -t complaint-triage . && docker run -p 8000:8000 complaint-triage`
+
+## Stack
+
+Python · scikit-learn · FastAPI · pandas
+
+## Author
+
+Brandon Walters — [LinkedIn](https://linkedin.com/in/brandon-walters-172b29208)
