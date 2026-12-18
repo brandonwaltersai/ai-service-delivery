@@ -85,7 +85,30 @@ uvicorn src.app:app --reload     # serves on localhost:8000
 python -m pytest tests/ -v
 ```
 
-Or via Docker: `docker build -t complaint-triage . && docker run -p 8000:8000 complaint-triage`
+Train separately and serve a trusted versioned artifact. This example uses a
+local named volume; choose a new volume for each model release.
+
+```bash
+docker build -t complaint-triage .
+docker volume create complaint-triage-v1
+docker run --rm -v complaint-triage-v1:/artifacts \
+  -v "$(pwd)/data:/data:ro" complaint-triage python -m src.train
+docker run --rm -p 127.0.0.1:8000:8000 \
+  -v complaint-triage-v1:/artifacts:ro complaint-triage
+```
+
+`/health` checks liveness; `/ready` verifies the trusted model can load.
+`/metrics` serves saved evaluation results, not live monitoring. Requests reject
+blank, oversized narratives and invalid top-k values. The 0.35 threshold is
+a historical heuristic, not a calibrated risk guarantee.
+
+Offline API contract checks use a synthetic fixture:
+`python -m unittest discover -s tests -p "test_api_contract.py" -v`.
+
+This is a local reference service, not an authenticated multi-user production
+deployment. CFPB upstream redaction is not application-level PII detection;
+do not submit sensitive personal information. Treat serialized joblib artifacts
+as trusted executable inputs only.
 
 ## Stack
 
