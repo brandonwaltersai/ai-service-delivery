@@ -1,38 +1,54 @@
-"""Complaint triage service — classifies incoming complaint text into a routing category."""
+"""Complaint triage API. This is a routing aid, not an automated decision system."""
 import json
+import logging
+import os
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List
 
 import joblib
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field, field_validator
 
-MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "triage_model.joblib"
-METRICS_PATH = Path(__file__).resolve().parents[1] / "docs" / "eval_metrics.json"
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
+METRICS_PATH = Path(os.environ.get("TRIAGE_METRICS_PATH", ROOT / "docs" / "eval_metrics.json"))
+LOW_CONFIDENCE_THRESHOLD = 0.35
+MAX_TEXT_LENGTH = 20_000
+logger = logging.getLogger(__name__)
+app = FastAPI(title="Complaint Triage Service", version="1.1.0")
 
-app = FastAPI(title="Complaint Triage Service", version="1.0.0")
-
-_bundle = None
-
-
+@lru_cache(maxsize=1)
 def get_model():
-    global _bundle
-    if _bundle is None:
-        if not MODEL_PATH.exists():
-            raise RuntimeError("Model not trained yet. Run: python -m src.train")
-        _bundle = joblib.load(MODEL_PATH)
-    return _bundle
+    # Only load locally produced/trusted artifacts. joblib is not safe for untrusted uploads.
+    bundle = joblib.load(MODEL_PATH)
+    if not isinstance(bundle, dict) or not hasattr(bundle.get("pipeline"), "predict_proba"):
+        raise ValueError("Invalid model artifact")
+    return bundle
 
+def require_model():
+    try:
+        return get_model()
+    except Exception as exc:
+        # Do not log input narratives or internal exception details to the client.
+        logger.warning("Model unavailable (%s)", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Model unavailable") from exc
 
 class PredictRequest(BaseModel):
-    narrative: str
-    top_k: int = 3
+    narrative: str = Field(min_length=1, max_length=MAX_TEXT_LENGTH)
+    top_k: int = Field(default=3, ge=1, le=9)
 
+    @field_validator("narrative")
+    @classmethod
+    def reject_blank(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("narrative must not be blank")
+        return value
 
 class RankedLabel(BaseModel):
     label: str
     confidence: float
-
 
 class PredictResponse(BaseModel):
     predicted_label: str
@@ -40,35 +56,39 @@ class PredictResponse(BaseModel):
     top_k: List[RankedLabel]
     low_confidence: bool
 
-
-LOW_CONFIDENCE_THRESHOLD = 0.35
-
-
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_loaded": MODEL_PATH.exists()}
+    """Backward-compatible liveness endpoint; readiness is a separate check."""
+    return {"status": "ok", "model_loaded": get_model.cache_info().currsize > 0,
+            "model_artifact_present": MODEL_PATH.is_file()}
 
+@app.get("/ready")
+def ready():
+    require_model()
+    return {"status": "ready"}
 
 @app.get("/metrics")
 def metrics() -> Dict:
-    if not METRICS_PATH.exists():
-        return {"error": "no metrics yet — run python -m src.train"}
-    return json.loads(METRICS_PATH.read_text())
-
+    """Stored evaluation metrics, not runtime telemetry."""
+    try:
+        return json.loads(METRICS_PATH.read_text())
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail="Evaluation metrics unavailable") from exc
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
-    bundle = get_model()
-    pipeline, labels = bundle["pipeline"], bundle["labels"]
-
-    proba = pipeline.predict_proba([req.narrative])[0]
-    ranked = sorted(zip(pipeline.classes_, proba), key=lambda x: x[1], reverse=True)
-    top = ranked[: max(1, req.top_k)]
-
-    predicted_label, confidence = ranked[0]
-    return PredictResponse(
-        predicted_label=predicted_label,
-        confidence=round(float(confidence), 4),
-        top_k=[RankedLabel(label=l, confidence=round(float(c), 4)) for l, c in top],
-        low_confidence=bool(confidence < LOW_CONFIDENCE_THRESHOLD),
-    )
+    pipeline = require_model()["pipeline"]
+    try:
+        proba = pipeline.predict_proba([req.narrative])[0]
+        ranked = sorted(zip(pipeline.classes_, proba), key=lambda x: x[1], reverse=True)
+        predicted_label, confidence = ranked[0]
+        return PredictResponse(
+            predicted_label=str(predicted_label),
+            confidence=round(float(confidence), 4),
+            top_k=[RankedLabel(label=str(label), confidence=round(float(prob), 4))
+                   for label, prob in ranked[:req.top_k]],
+            low_confidence=bool(confidence < LOW_CONFIDENCE_THRESHOLD),
+        )
+    except Exception as exc:
+        logger.error("Inference failed (%s)", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Inference unavailable") from exc

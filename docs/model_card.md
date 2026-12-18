@@ -45,9 +45,10 @@ lift, not a lenient baseline). Full per-class breakdown: `docs/results.md`.
 - **English-only**, no handling for non-English narratives.
 
 ## Ethical / governance notes
-- Public-domain government data; no PII beyond what CFPB already scrubbed
-  before public release.
-- `low_confidence` flag (threshold 0.35) exists specifically so this routes
+- Uses published CFPB data, which is subject to upstream redaction.
+  Application-level PII detection/redaction is not implemented; residual privacy
+  risks remain. Do not submit sensitive personal information.
+- `low_confidence` flag (threshold 0.35) is an uncalibrated heuristic intended to route
   to a human rather than silently misrouting — mirrors the escalation-gate
   pattern in the `rag-capstone-qa` project. Triage suggestions below
   threshold should not be auto-actioned.

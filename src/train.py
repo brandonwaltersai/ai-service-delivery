@@ -7,6 +7,7 @@ support triage — a coefficient-inspectable model is easier to audit than a
 fine-tuned LLM. See docs/results.md for the tradeoff discussion.
 """
 import json
+import os
 from pathlib import Path
 
 import joblib
@@ -18,10 +19,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.dummy import DummyClassifier
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "complaints_clean.csv"
-MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
-MODEL_PATH = MODEL_DIR / "triage_model.joblib"
-METRICS_PATH = Path(__file__).resolve().parents[1] / "docs" / "eval_metrics.json"
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = Path(os.environ.get("TRIAGE_DATA_PATH", ROOT / "data" / "complaints_clean.csv"))
+MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
+METRICS_PATH = Path(os.environ.get("TRIAGE_METRICS_PATH", ROOT / "docs" / "eval_metrics.json"))
+MODEL_DIR = MODEL_PATH.parent
 
 RANDOM_SEED = 42
 
@@ -51,7 +53,7 @@ def train():
     labels = sorted(y.unique())
     cm = confusion_matrix(y_test, preds, labels=labels).tolist()
 
-    MODEL_DIR.mkdir(exist_ok=True)
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump({"pipeline": pipeline, "labels": labels}, MODEL_PATH)
 
     metrics = {
@@ -64,7 +66,7 @@ def train():
                       for k, v in report.items() if k in labels},
         "confusion_matrix": {"labels": labels, "matrix": cm},
     }
-    METRICS_PATH.parent.mkdir(exist_ok=True)
+    METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2))
 
     print(f"Baseline (majority-class) macro F1: {baseline_f1:.3f}")

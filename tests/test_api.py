@@ -14,7 +14,10 @@ def test_health():
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
-    assert r.json()["model_loaded"] is True
+    assert r.json()["model_artifact_present"] is True
+    r = client.get("/ready")
+    assert r.status_code == 200
+    assert r.json()["status"] == "ready"
 
 
 def test_predict_mortgage():
