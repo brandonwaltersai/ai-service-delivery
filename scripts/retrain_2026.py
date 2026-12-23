@@ -1,7 +1,8 @@
 """Reproduce the 2026 retraining study; replaces no served model.
 
 Follows docs/retraining_2026.md: choose on the last training month, refit, then
-compare with the released model on a later archive.
+compare with the released model on a later archive. The recorded comparison was
+run at commit 349c1af, when the released model was the original one.
 Usage: python -m scripts.retrain_2026 --train JAN_FEB MAR APR MAY --test JUNE [--out result.json]
 """
 import argparse
@@ -14,10 +15,11 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from scripts.assess_reliability import CRITERIA, ece, model, normalize, reviewable, selective, threshold_for_accuracy
+from scripts.build_dataset import ORIGINAL_PATH
 from scripts.evaluate_archive import read_archive, select_unseen
 from src.app import LOW_CONFIDENCE_THRESHOLD, MODEL_PATH
 from src.artifacts import load_artifact
-from src.train import DATA_PATH, RANDOM_SEED
+from src.train import RANDOM_SEED
 
 CLASS_CAP = 3000
 C_VALUES = (1, 3, 10)
@@ -86,7 +88,7 @@ def intervals(y, old, new, accepted):
 
 def study(train_paths, test_path):
     """Run selection, refit and the single later-month comparison."""
-    tracked = pd.read_csv(DATA_PATH)
+    tracked = pd.read_csv(ORIGINAL_PATH)
     tracked = tracked.assign(key=normalize(tracked["narrative"]))[FIELDS]
     months = [select_unseen(read_archive(path), tracked)[0][FIELDS] for path in train_paths]
     candidates, validation_rows = compare_on_validation(tracked, months)

@@ -19,6 +19,7 @@ from src.train import DATA_PATH
 
 COLUMNS = {"Complaint ID": "complaint_id", "Date received": "received", "Product": "product",
            "Consumer complaint narrative": "narrative"}
+TRACKED = ("complaints_clean.csv", "complaints_2026.csv.xz")
 
 
 def read_archive(path):
@@ -90,7 +91,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     bundle = load_artifact(MODEL_PATH)
     combined = pd.concat([read_archive(path) for path in args.archives], ignore_index=True)
-    outcome = {"model_id": bundle["model_id"], **evaluate(combined, pd.read_csv(DATA_PATH), bundle["pipeline"])}
+    tracked = pd.concat([pd.read_csv(DATA_PATH.with_name(name)) for name in TRACKED], ignore_index=True)
+    outcome = {"model_id": bundle["model_id"], **evaluate(combined, tracked, bundle["pipeline"])}
     text = json.dumps(outcome, indent=2)
     print(text)
     if args.out:

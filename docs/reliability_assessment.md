@@ -1,5 +1,8 @@
 # Reliability assessment
 
+Measured on the original model, before service version 2.0.0. The current model is
+reported in [retraining](retraining_2026.md).
+
 Project Mastery 2027, Pillar III, applied to the Pillar II complaint
 classifier at main commit `672df34`. Assessment only: the model, API and
 0.35 threshold are unchanged. Raw output:

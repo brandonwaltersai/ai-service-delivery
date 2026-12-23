@@ -68,9 +68,8 @@ July, already used to find the problem, agrees: 0.740 to 0.789.
 
 ## Status
 
-The served model, thresholds and tracked dataset are unchanged. Adoption needs a
-decision on where the 2026 training text is kept: about 119 MB, or 36 MB
-compressed. It is not committed here.
+Adopted in service version 2.0.0; see below. The table above was measured before
+adoption, with the original model as the current one.
 
 SHA-256 of the archives used:
 
@@ -81,3 +80,39 @@ SHA-256 of the archives used:
 | April | `6f2ef5624c1bd76abcf2d39f693a0571c91fc8c08edf4dd7338516a3f913b30c` |
 | May | `311fe537afac63230d52f41529bb91361ce5a9844d7450866538bb0456bceade` |
 | June | `3021c8af9eeed4971a92f15be21c7ce08cf3c1337151de255e5b12bf782049df` |
+
+## Adoption, service version 2.0.0
+
+`data/complaints_2026.csv.xz` holds the 82,562 training complaints: ID, label
+and narrative only. It is rebuilt byte for byte from CFPB's archives, whose
+checksums are enforced:
+
+```bash
+python -m scripts.build_dataset FOLDER_WITH_ARCHIVES
+```
+
+17 rows had an email address or a phone, card or long account-style number that
+CFPB's redaction missed; these are masked.
+
+The service trains on 80% of the data and keeps 20% for its bound evaluation, so
+the served model is not the exact one tested above. It was checked on June for
+confirmation, not selection:
+
+| Measure | Own test split (16,513) | June (14,870) |
+|---|---:|---:|
+| Macro F1 | 0.789 | 0.781 |
+| Calibration error | 0.021 | 0.031 |
+| Accuracy when accepted | 90.8% | 89.8% |
+| Weakest class F1 (credit reporting) | 0.611 | 0.589 |
+| Sent to review | 24.7% | 25.0% |
+
+All seven [reliability checks](reliability_assessment_2026.json) pass on its own test
+split. On June, accepted accuracy and the weakest class still narrowly miss.
+
+**Off-topic input is a weaker point than before.** The new model is more
+confident in general. Two of five longer off-topic probes are accepted (one
+before), at up to 0.95, and one complaint about a non-financial business is
+accepted at 0.93. Inputs with fewer than 5 known words are still all flagged.
+
+To roll back, restore the previous image and its artifact together, as described
+in [service lifecycle](service_lifecycle.md).

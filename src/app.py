@@ -13,13 +13,13 @@ from src.artifacts import known_words, load_artifact, probabilities
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
 # Selected on out-of-fold training predictions for 90% accepted accuracy;
-# see docs/reliability_assessment.md. Re-derive if scores are ever rescaled.
-LOW_CONFIDENCE_THRESHOLD = 0.54
+# see docs/retraining_2026.md. Re-derive whenever the model changes.
+LOW_CONFIDENCE_THRESHOLD = 0.71
 # Too little recognized text to trust any score; also selected on training rows.
 MIN_KNOWN_WORDS = 5
 MAX_TEXT_LENGTH = 20_000
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Complaint Triage Service", version="1.4.0")
+app = FastAPI(title="Complaint Triage Service", version="2.0.0")
 
 @lru_cache(maxsize=1)
 def get_model():

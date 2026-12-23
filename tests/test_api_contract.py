@@ -60,7 +60,7 @@ class APIContractTests(unittest.TestCase):
         self.assertEqual(metrics.json()["n_classes"], 2)
     def test_low_confidence_boundary(self):
         self.train_fixture()
-        for confidence, flagged in ((0.5399, True), (0.54, False)):
+        for confidence, flagged in ((0.7099, True), (0.71, False)):
             with patch.object(service, "probabilities", return_value=[confidence, 1 - confidence]):
                 body = self.client.post("/predict", json={"narrative": "home loan card fraud charge"}).json()
             self.assertEqual((body["confidence"], body["low_confidence"]), (confidence, flagged))

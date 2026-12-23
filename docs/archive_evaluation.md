@@ -1,5 +1,8 @@
 # Evaluation on unseen complaints
 
+Measured on the original model, before service version 2.0.0. The current model is
+reported in [retraining](retraining_2026.md).
+
 Project Mastery 2027, Pillar III. The released classifier, scored once on
 complaints received after everything in the tracked dataset. No retraining and
 no threshold changes. Raw output: [`archive_evaluation.json`](archive_evaluation.json).
