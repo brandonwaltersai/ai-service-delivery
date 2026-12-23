@@ -26,7 +26,8 @@ kept the ~24% of complaints with a consumer-submitted narrative (the rest
 are narrative-withheld for privacy), consolidated CFPB's several historical
 renamings of the same product categories, and capped the largest classes so
 "credit reporting" — the single largest category by volume — doesn't drown
-out everything else. Final training set: **12,798 rows across 9 categories**.
+out everything else. Final cleaned dataset: **12,798 rows across 9 categories**
+(10,238 train / 2,560 test).
 
 Full data lineage: [`src/data_prep.py`](src/data_prep.py).
 
@@ -74,7 +75,7 @@ docs/
   results.md     full evaluation results
   model_card.md  scope, limitations, governance notes
 data/
-  complaints_clean.csv   the actual training set used (public-domain data)
+  complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
 ```
 
 ## Running it

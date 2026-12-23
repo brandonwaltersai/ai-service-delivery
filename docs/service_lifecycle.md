@@ -36,6 +36,17 @@ These timings are sequential, loopback-only and not load/SLA evidence.
 The model quality results use the existing evaluation split, not new
 independent validation or calibration.
 
+## Quality-gate defect and remediation
+
+Until this change the 0.75 floor was asserted only by `tests/test_api.py`
+against the model trained in the CI `test` job. The container job trains its
+own release candidate, and its smoke check required only a macro F1 above
+the majority baseline. Reproduced on 2026-12-22 by shuffling 25% of the
+labels: the retrained model scored macro F1 0.5646 and still passed the
+smoke check. The check now fails for any served artifact below the floor.
+The floor reads the metrics stored in the trusted artifact; it does not
+re-evaluate the model.
+
 ## Artifact contract
 
 The trusted joblib bundle contains the fitted pipeline, ordered labels,
@@ -93,7 +104,9 @@ service until remediation. A missing or invalid bundle deliberately returns
 
 - Existing full-data tests and offline contract tests pass; macro F1 at
   least 0.75 on the existing split (narrow regression guard, not a new
-  production acceptance threshold).
+  production acceptance threshold). `scripts/smoke_service.py` enforces this
+  floor on the artifact being served, so it covers the container candidate
+  and the operator procedure above, not only the CI `test` job's own model.
 - Ready, metrics and prediction agree on the loaded model ID; invalid
   requests return 422; unavailable/incompatible models fail closed (503).
 - Container builds using pinned dependencies; trains with mounted data;

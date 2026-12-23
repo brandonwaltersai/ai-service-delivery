@@ -7,6 +7,11 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
+# Regression floor on the existing evaluation split, not a production accuracy
+# guarantee. Applied to the artifact actually being served.
+MACRO_F1_FLOOR = 0.75
+
+
 def request(base, path, payload=None):
     body = json.dumps(payload).encode() if payload is not None else None
     req = Request(base + path, data=body, headers={"Content-Type": "application/json"})
@@ -44,6 +49,9 @@ def smoke(base, unavailable=False, expected_id=None, requests=20):
     status, metrics = request(base, "/metrics")
     assert status == 200 and metrics["model_id"] == model_id
     assert metrics["n_classes"] == 9 and metrics["model_macro_f1"] > metrics["baseline_macro_f1"]
+    if metrics["model_macro_f1"] < MACRO_F1_FLOOR:
+        raise RuntimeError(f"Release gate failed: macro F1 {metrics['model_macro_f1']} "
+                           f"is below {MACRO_F1_FLOOR} for model {model_id}")
     cases = [
         ("My mortgage servicer is refusing to apply my monthly payment correctly and is threatening foreclosure.", "Mortgage"),
         ("There is incorrect information on my credit report that does not belong to me and the bureau won't remove it.", "Credit reporting"),
@@ -60,7 +68,10 @@ def smoke(base, unavailable=False, expected_id=None, requests=20):
     print(json.dumps({"model_id": model_id, "requests": requests, "successful": requests,
                       "median_ms": round(statistics.median(latencies), 3),
                       "max_ms": round(max(latencies), 3),
-                      "model_macro_f1": metrics["model_macro_f1"]}))
+                      "model_macro_f1": metrics["model_macro_f1"],
+                      "macro_f1_floor": MACRO_F1_FLOOR,
+                      "dataset_sha256": metrics["dataset_sha256"],
+                      "sklearn_version": metrics["sklearn_version"]}))
 
 
 if __name__ == "__main__":
