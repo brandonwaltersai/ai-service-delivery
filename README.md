@@ -44,7 +44,8 @@ real, auditable answer, not a black box.
 
 | | Baseline (majority class) | Model |
 |---|---:|---:|
-| Macro F1 | 0.042 | **0.760** |
+| Macro F1, existing test split | 0.042 | **0.760** |
+| Macro F1, 9,201 unseen 2026 complaints | not measured | **0.745** |
 
 Full per-class breakdown, including where it's weak (small classes) and why:
 [`docs/results.md`](docs/results.md). Governance notes, limitations, and
@@ -75,6 +76,7 @@ tests/
 docs/
   results.md     full evaluation results
   model_card.md  scope, limitations, governance notes
+  archive_evaluation.md  one-time test on unseen July 2026 complaints
   reliability_assessment.md  calibration, risk vs. coverage, failure analysis
 data/
   complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
