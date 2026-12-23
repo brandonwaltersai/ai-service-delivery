@@ -1,0 +1,73 @@
+{
+  "model_id": "1b08adb09b905afb0d03eeb42bb5317a6d16df26b88e5554f67547c41fde66cd",
+  "rows": 9201,
+  "date_range": [
+    "2026-07-01",
+    "2026-08-11"
+  ],
+  "excluded": {
+    "no_narrative": 1329173,
+    "already_tracked": 0,
+    "repeats_tracked_text": 347,
+    "repeats_within_archive": 365,
+    "unmapped_products": {
+      "Debt or credit management": 90
+    }
+  },
+  "macro_f1": 0.7447,
+  "accuracy": 0.7714,
+  "ece": 0.1741,
+  "review": {
+    "threshold": 0.54,
+    "coverage": 0.5813,
+    "accepted_accuracy": 0.8807,
+    "flagged_accuracy": 0.6197,
+    "errors_caught": 0.6966
+  },
+  "accepted_accuracy_at_tracked_mix": 0.9058,
+  "per_class": {
+    "Checking or savings account": {
+      "f1": 0.7585,
+      "support": 2024
+    },
+    "Credit card": {
+      "f1": 0.7911,
+      "support": 1942
+    },
+    "Credit reporting": {
+      "f1": 0.5136,
+      "support": 308
+    },
+    "Debt collection": {
+      "f1": 0.8478,
+      "support": 2197
+    },
+    "Money transfer/virtual currency": {
+      "f1": 0.6558,
+      "support": 778
+    },
+    "Mortgage": {
+      "f1": 0.903,
+      "support": 728
+    },
+    "Payday/title/personal loan": {
+      "f1": 0.579,
+      "support": 406
+    },
+    "Student loan": {
+      "f1": 0.8548,
+      "support": 310
+    },
+    "Vehicle loan or lease": {
+      "f1": 0.7984,
+      "support": 508
+    }
+  },
+  "classes_absent": [],
+  "checks": {
+    "macro_f1": false,
+    "accepted_accuracy": false,
+    "calibration": false,
+    "class_level": false
+  }
+}

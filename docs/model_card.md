@@ -29,6 +29,10 @@ Macro F1 **0.760** vs. a majority-class baseline of **0.042** (classes
 range from 302 to 3,000 rows; macro averaging weights them equally, which is
 why majority-class guessing scores so low). Full per-class breakdown: `docs/results.md`.
 
+On 9,201 unseen complaints from July and August 2026, macro F1 was **0.745** and
+accuracy on accepted complaints was 88.1%: see
+[archive evaluation](archive_evaluation.md).
+
 ## Known limitations
 - **Smallest class underperforms**: Payday/title/personal loan (60 test
   examples) scores F1 0.49 — not enough training signal. In production this
