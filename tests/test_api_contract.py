@@ -41,6 +41,11 @@ class APIContractTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["predicted_label"], "Mortgage")
         self.assertEqual(len(response.json()["top_k"]), 1)
+    def test_unfitted_artifact_not_ready(self):
+        pipeline = make_pipeline(TfidfVectorizer(), LogisticRegression())
+        joblib.dump({"pipeline": pipeline}, self.path)
+        self.assertEqual(self.client.get("/ready").status_code, 503)
+
     def test_corrupt_artifact_not_ready(self):
         self.path.write_bytes(b"invalid artifact")
         self.assertEqual(self.client.get("/ready").status_code, 503)
