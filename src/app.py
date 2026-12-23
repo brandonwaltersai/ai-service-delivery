@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import joblib
+from sklearn.utils.validation import check_is_fitted
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
@@ -24,6 +25,10 @@ def get_model():
     bundle = joblib.load(MODEL_PATH)
     if not isinstance(bundle, dict) or not hasattr(bundle.get("pipeline"), "predict_proba"):
         raise ValueError("Invalid model artifact")
+    pipeline = bundle['pipeline']
+    check_is_fitted(pipeline)
+    if len(pipeline.classes_) < 2:
+        raise ValueError('Invalid classifier labels')
     return bundle
 
 def require_model():
