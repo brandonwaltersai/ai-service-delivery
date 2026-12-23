@@ -3,7 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
-ENV TRIAGE_DATA_PATH=/data/complaints_clean.csv \
+ENV TRIAGE_DATA_PATH=/data/complaints_2026.csv.xz \
     TRIAGE_MODEL_PATH=/artifacts/triage_model.joblib \
     TRIAGE_METRICS_PATH=/artifacts/eval_metrics.json \
     PYTHONDONTWRITEBYTECODE=1 \

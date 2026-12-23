@@ -1,5 +1,9 @@
 # Evaluation Results
 
+These are the original model's results, kept for reference. The current model is
+reported in [retraining](retraining_2026.md). To reproduce the results below, use commit b34a94e or
+earlier.
+
 Trained and evaluated on an 80/20 stratified split of the 12,798-row cleaned
 dataset (10,238 train / 2,560 test). Full run: `python -m src.train`.
 

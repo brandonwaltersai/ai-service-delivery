@@ -24,11 +24,13 @@ from sklearn.dummy import DummyClassifier
 from src.artifacts import SCHEMA_VERSION, write_artifact
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATH = Path(os.environ.get("TRIAGE_DATA_PATH", ROOT / "data" / "complaints_clean.csv"))
+DATA_PATH = Path(os.environ.get("TRIAGE_DATA_PATH", ROOT / "data" / "complaints_2026.csv.xz"))
 MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
 METRICS_PATH = Path(os.environ.get("TRIAGE_METRICS_PATH", ROOT / "docs" / "eval_metrics.json"))
 
 RANDOM_SEED = 42
+# Selected on May 2026 complaints; see docs/retraining_2026.md.
+REGULARIZATION_C = 10
 
 
 def train():
@@ -36,7 +38,7 @@ def train():
         raise ValueError("Model and metrics paths must be distinct")
     # Fingerprint the exact bytes used by pandas, not a later reread.
     data = DATA_PATH.read_bytes()
-    df = pd.read_csv(io.BytesIO(data))
+    df = pd.read_csv(io.BytesIO(data), compression="xz" if DATA_PATH.suffix == ".xz" else None)
     X, y = df["narrative"], df["label"]
 
     X_train, X_test, y_train, y_test = train_test_split(
@@ -49,7 +51,7 @@ def train():
 
     pipeline = Pipeline([
         ("tfidf", TfidfVectorizer(max_features=20000, ngram_range=(1, 2), min_df=2, stop_words="english")),
-        ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=RANDOM_SEED)),
+        ("clf", LogisticRegression(C=REGULARIZATION_C, max_iter=1000, class_weight="balanced", random_state=RANDOM_SEED)),
     ])
     pipeline.fit(X_train, y_train)
     preds = pipeline.predict(X_test)

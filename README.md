@@ -29,6 +29,11 @@ renamings of the same product categories, and capped the largest classes so
 out everything else. Final cleaned dataset: **12,798 rows across 9 categories**
 (10,238 train / 2,560 test).
 
+That was the original model. Since version 2.0.0 the service trains on 82,562
+complaints from January to May 2026, rebuilt from CFPB's narratives archive by
+[`scripts/build_dataset.py`](scripts/build_dataset.py). See
+[`docs/retraining_2026.md`](docs/retraining_2026.md).
+
 Full data lineage: [`src/data_prep.py`](src/data_prep.py).
 
 ## The model
@@ -44,8 +49,8 @@ real, auditable answer, not a black box.
 
 | | Baseline (majority class) | Model |
 |---|---:|---:|
-| Macro F1, existing test split | 0.042 | **0.760** |
-| Macro F1, 9,201 unseen 2026 complaints | not measured | **0.745** |
+| Macro F1, own test split (16,513) | 0.050 | **0.789** |
+| Macro F1, June 2026 complaints (14,870, not used in training) | not measured | **0.781** |
 
 Full per-class breakdown, including where it's weak (small classes) and why:
 [`docs/results.md`](docs/results.md). Governance notes, limitations, and
@@ -55,7 +60,7 @@ actually delivered — charter, milestones, risk log: [`docs/delivery_case_study
 ## What this demonstrates
 
 Same governance instinct as [`rag-capstone-qa`](https://github.com/brandonwaltersai/rag-capstone-qa):
-a `low_confidence` flag on every prediction (confidence below 0.54, or
+a `low_confidence` flag on every prediction (confidence below 0.71, or
 fewer than 5 known words) means weak
 routing decisions get surfaced for human review instead of silently acted
 on. The model card documents exactly where the classifier is weakest
@@ -80,7 +85,8 @@ docs/
   retraining_2026.md  protocol and June 2026 test of a retrained model
   reliability_assessment.md  calibration, risk vs. coverage, failure analysis
 data/
-  complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
+  complaints_2026.csv.xz   current training data, January to May 2026
+  complaints_clean.csv   the original dataset, kept for reproducing earlier results (public-domain data)
 ```
 
 ## Running it
@@ -88,7 +94,7 @@ data/
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m src.train              # trains the model (data/complaints_clean.csv already included)
+python -m src.train              # trains the model (data/complaints_2026.csv.xz already included)
 uvicorn src.app:app --host 127.0.0.1 --port 8000
 python -m pytest tests/ -v
 ```
@@ -103,8 +109,8 @@ See [Model-serving and release lifecycle](docs/service_lifecycle.md) for
 container training, loopback-only serving, smoke testing, failure recovery and
 rollback. `/health` is liveness; `/ready` requires a validated inference-capable
 artifact. `/metrics` returns the evaluation metrics from the loaded artifact,
-not runtime monitoring or an independently editable JSON file. The 0.54
-threshold was measured on the existing split; confidence itself is uncalibrated.
+not runtime monitoring or an independently editable JSON file. The 0.71
+threshold was chosen on training data; calibration error is about 0.03 on June 2026.
 
 Offline API contract checks use a synthetic fixture:
 `python -m unittest discover -s tests -p "test_api_contract.py" -v`.

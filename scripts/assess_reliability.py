@@ -21,7 +21,7 @@ from sklearn.pipeline import Pipeline
 
 from src.app import LOW_CONFIDENCE_THRESHOLD, MIN_KNOWN_WORDS
 from src.artifacts import known_words
-from src.train import DATA_PATH, RANDOM_SEED
+from src.train import DATA_PATH, RANDOM_SEED, REGULARIZATION_C
 
 CRITERIA = {
     "leakage_macro_f1_effect_max": 0.01,
@@ -95,7 +95,7 @@ def model():
     """Same configuration as src.train; tests assert the two stay identical."""
     return Pipeline([
         ("tfidf", TfidfVectorizer(max_features=20000, ngram_range=(1, 2), min_df=2, stop_words="english")),
-        ("clf", LogisticRegression(max_iter=1000, class_weight="balanced", random_state=RANDOM_SEED)),
+        ("clf", LogisticRegression(C=REGULARIZATION_C, max_iter=1000, class_weight="balanced", random_state=RANDOM_SEED)),
     ])
 
 
@@ -150,7 +150,7 @@ def normalize(text):
 
 def assess():
     data = DATA_PATH.read_bytes()
-    df = pd.read_csv(io.BytesIO(data))
+    df = pd.read_csv(io.BytesIO(data), compression="xz" if DATA_PATH.suffix == ".xz" else None)
     train, test = train_test_split(df, test_size=0.2, stratify=df["label"], random_state=RANDOM_SEED)
     pipe = model().fit(train["narrative"], train["label"])
     classes = pipe.classes_
@@ -163,7 +163,9 @@ def assess():
     # Partition integrity: repeated templates across the split.
     vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
     a = vec.fit_transform(normalize(train["narrative"]))
-    nearest = (vec.transform(normalize(test["narrative"])) @ a.T).max(axis=1).toarray().ravel()
+    b = vec.transform(normalize(test["narrative"]))
+    # In blocks: the full similarity matrix does not fit in memory.
+    nearest = np.concatenate([(b[i:i + 500] @ a.T).max(axis=1).toarray().ravel() for i in range(0, b.shape[0], 500)])
     dup = nearest >= NEAR_DUPLICATE_COSINE
     clean = macro(y[~dup], pred[~dup])
     partition = {"near_duplicate_test_rows": int(dup.sum()), "share": round(float(dup.mean()), 4),

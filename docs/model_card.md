@@ -1,5 +1,12 @@
 # Model Card — Complaint Triage Classifier
 
+## Current version
+Service 2.0.0 trains the same model type (C = 10) on 82,562 complaints from
+January to May 2026. Macro F1 is 0.789 on its own test split and 0.781 on June
+2026. Review threshold 0.71, minimum 5 known words. Weakest class: credit
+reporting, F1 0.59 on June. See [retraining](retraining_2026.md). The data and
+results sections below describe the original model.
+
 ## Purpose
 Routes an incoming customer complaint (free-text narrative) to one of 9
 product categories, for support-queue triage. Not a decisioning system —
@@ -52,8 +59,8 @@ accuracy on accepted complaints was 88.1%: see
 - Uses published CFPB data, which is subject to upstream redaction.
   Application-level PII detection/redaction is not implemented; residual privacy
   risks remain. Do not submit sensitive personal information.
-- `low_confidence` flag (threshold 0.54) sends about 40% of complaints to review
-  and catches 71% of errors on the existing split ([reliability assessment](reliability_assessment.md)).
+- `low_confidence` flag (threshold 0.71) sends about 25% of complaints to review
+  and catches 60% of errors on June 2026 ([retraining](retraining_2026.md)).
   It is also set when fewer than 5 known words are present.
   It is intended to route to a human rather than silently misrouting — mirrors the escalation-gate
   pattern in the `rag-capstone-qa` project. Triage suggestions below
