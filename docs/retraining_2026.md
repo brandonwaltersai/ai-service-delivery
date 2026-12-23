@@ -106,8 +106,34 @@ confirmation, not selection:
 | Weakest class F1 (credit reporting) | 0.611 | 0.589 |
 | Sent to review | 24.7% | 25.0% |
 
-All seven [reliability checks](reliability_assessment_2026.json) pass on its own test
-split. On June, accepted accuracy and the weakest class still narrowly miss.
+Seven of eight [reliability checks](reliability_assessment_2026.json) pass on its own
+test split. The eighth, added on 2026-12-23, fails: see below. On June, accepted
+accuracy and the weakest class still narrowly miss.
+
+**Complaints from a category the model was never taught are often accepted.** Each
+category was left out of training in turn and its test complaints scored with the
+review rule. No correct label exists for them, so all should go to review. The mark
+is the existing one for out-of-place input: at least 90% flagged.
+
+| Category left out | Complaints | Flagged | Accepted at 0.90 or more |
+|---|---:|---:|---:|
+| Money transfer/virtual currency | 1,518 | 29.5% | 650 |
+| Checking or savings account | 3,181 | 40.5% | 979 |
+| Credit card | 3,316 | 53.3% | 655 |
+| Vehicle loan or lease | 910 | 55.6% | 175 |
+| Credit reporting | 379 | 61.7% | 68 |
+| Payday/title/personal loan | 656 | 62.8% | 96 |
+| Student loan | 630 | 65.7% | 78 |
+| Debt collection | 4,750 | 70.0% | 537 |
+| Mortgage | 1,173 | 73.7% | 75 |
+| **All** | **16,513** | **56.1%** | **3,313** |
+
+This is a stress test. Real unknown categories are rarer and may look less like the
+known ones, and the threshold was not chosen again for each run. The check was added
+after a first measurement showed the problem, so it records a known weakness rather
+than testing a prediction. "Debt or credit management" complaints, excluded from the
+archives above, are a real example and have not been scored. The model, threshold and
+API are unchanged.
 
 **Off-topic input is a weaker point than before.** The new model is more
 confident in general. Two of five longer off-topic probes are accepted (one

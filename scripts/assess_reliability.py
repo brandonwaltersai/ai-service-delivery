@@ -31,6 +31,8 @@ CRITERIA = {
     "accepted_accuracy_min": 0.90,
     "class_f1_min": 0.60,
     "ood_flagged_min": 0.90,
+    # Same mark as other out-of-place input; added after the first measurement, 2026-12-23.
+    "unknown_category_flagged_min": 0.90,
 }
 NEAR_DUPLICATE_COSINE = 0.90
 # Small hand-written probe set: indicative only, not a sampled OOD benchmark.
@@ -148,6 +150,24 @@ def normalize(text):
             .str.replace(r"\s+", " ", regex=True).str.strip())
 
 
+def unknown_category(train, test):
+    """Leave each category out of training, then score its complaints with the review rule.
+
+    No correct label exists for them, so every one accepted automatically is an error.
+    """
+    per_category, flagged_total = {}, 0
+    for category in sorted(test["label"].unique()):
+        known = train[train["label"] != category]
+        pipe = model().fit(known["narrative"], known["label"])
+        texts = test.loc[test["label"] == category, "narrative"]
+        conf = pipe.predict_proba(texts).max(1)
+        flagged = reviewable(pipe, texts, conf) < LOW_CONFIDENCE_THRESHOLD
+        flagged_total += int(flagged.sum())
+        per_category[category] = {"n": len(texts), "flagged": round(float(flagged.mean()), 4),
+                                  "accepted_at_or_above_0.90": int((~flagged & (conf >= .9)).sum())}
+    return {"n": len(test), "flagged_rate": round(flagged_total / len(test), 4), "per_category": per_category}
+
+
 def assess():
     data = DATA_PATH.read_bytes()
     df = pd.read_csv(io.BytesIO(data), compression="xz" if DATA_PATH.suffix == ".xz" else None)
@@ -220,6 +240,7 @@ def assess():
                 "top_pairs": [{"true": t, "predicted": p, "n": n} for (t, p), n in
                               Counter(zip(y[wrong], pred[wrong])).most_common(6)]}
 
+    unknown = unknown_category(train, test)
     rate = sum(g["flagged"] for g in ood.values()) / sum(g["n"] for g in ood.values())
     checks = {
         "partition_integrity": abs(base - clean) <= CRITERIA["leakage_macro_f1_effect_max"],
@@ -229,6 +250,7 @@ def assess():
         "accepted_accuracy_at_current_threshold": selection["current"]["accepted_accuracy"] >= goal,
         "class_level": min(f1s) >= CRITERIA["class_f1_min"],
         "ood_escalation": rate >= CRITERIA["ood_flagged_min"],
+        "unknown_category": unknown["flagged_rate"] >= CRITERIA["unknown_category_flagged_min"],
     }
     return {"dataset_sha256": hashlib.sha256(data).hexdigest(), "criteria": CRITERIA,
             "checks": {k: bool(v) for k, v in checks.items()}, "macro_f1": round(base, 4),
@@ -238,7 +260,7 @@ def assess():
             "later_id": {"macro_f1": round(later, 4), "n_test": len(new)},
             "calibration": calibration, "selective": selection, "per_class": per_class,
             "ood": {**ood, "flagged_rate": round(rate, 4)},
-            "fresh_ood": fresh, "failures": failures}
+            "fresh_ood": fresh, "unknown_category": unknown, "failures": failures}
 
 
 if __name__ == "__main__":
