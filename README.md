@@ -77,6 +77,7 @@ docs/
   results.md     full evaluation results
   model_card.md  scope, limitations, governance notes
   archive_evaluation.md  one-time test on unseen July 2026 complaints
+  retraining_2026.md  protocol and June 2026 test of a retrained model
   reliability_assessment.md  calibration, risk vs. coverage, failure analysis
 data/
   complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
