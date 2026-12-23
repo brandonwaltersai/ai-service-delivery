@@ -121,4 +121,6 @@ service until remediation. A missing or invalid bundle deliberately returns
 Production remains out of scope: no authentication, sensitive-text
 redaction, calibrated decision coverage, independent temporal validation,
 production security review, or operational SLA has been established.
-The existing 0.35 routing escalation threshold is uncalibrated.
+The routing escalation threshold was raised from 0.35 to 0.54 on 2026-12-22;
+confidence scores remain uncalibrated. See the
+[reliability assessment](reliability_assessment.md).

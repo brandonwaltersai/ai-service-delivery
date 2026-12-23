@@ -58,6 +58,12 @@ class APIContractTests(unittest.TestCase):
         self.assertEqual(metrics.status_code, 200)
         self.assertEqual(metrics.json()["model_id"], model_id)
         self.assertEqual(metrics.json()["n_classes"], 2)
+    def test_low_confidence_boundary(self):
+        self.train_fixture()
+        for confidence, flagged in ((0.5399, True), (0.54, False)):
+            with patch.object(service, "probabilities", return_value=[confidence, 1 - confidence]):
+                body = self.client.post("/predict", json={"narrative": "home loan"}).json()
+            self.assertEqual((body["confidence"], body["low_confidence"]), (confidence, flagged))
     def test_corrupt_artifact_not_ready(self):
         self.path.write_bytes(b"invalid artifact")
         self.assertEqual(self.client.get("/ready").status_code, 503)
