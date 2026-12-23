@@ -6,3 +6,5 @@ data/complaints_raw_sample.csv
 models/*.joblib
 docs/eval_metrics.json
 .DS_Store
+
+releases/

@@ -26,7 +26,8 @@ kept the ~24% of complaints with a consumer-submitted narrative (the rest
 are narrative-withheld for privacy), consolidated CFPB's several historical
 renamings of the same product categories, and capped the largest classes so
 "credit reporting" — the single largest category by volume — doesn't drown
-out everything else. Final training set: **12,798 rows across 9 categories**.
+out everything else. Final cleaned dataset: **12,798 rows across 9 categories**
+(10,238 train / 2,560 test).
 
 Full data lineage: [`src/data_prep.py`](src/data_prep.py).
 
@@ -65,42 +66,40 @@ aggregate score — an aggregate F1 alone would hide that.
 src/
   data_prep.py   raw CFPB sample -> cleaned, labeled, balanced training set
   train.py       TF-IDF + logistic regression training + evaluation
-  app.py         FastAPI service: /predict, /metrics, /health
+  app.py         FastAPI service: /predict, /metrics, /health, /ready
+  artifacts.py   trusted versioned artifact and readiness validation
 tests/
   test_api.py    API tests against the real trained model
+  test_api_contract.py  offline lifecycle regression tests
 docs/
   results.md     full evaluation results
   model_card.md  scope, limitations, governance notes
 data/
-  complaints_clean.csv   the actual training set used (public-domain data)
+  complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
 ```
 
 ## Running it
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m src.train              # trains the model (data/complaints_clean.csv already included)
-uvicorn src.app:app --reload     # serves on localhost:8000
+uvicorn src.app:app --host 127.0.0.1 --port 8000
 python -m pytest tests/ -v
 ```
 
-Train separately and serve a trusted versioned artifact. This example uses a
-local named volume; choose a new volume for each model release.
+Train separately and serve a trusted immutable artifact. The versioned bundle
+includes the fitted classifier, its evaluation metrics and the training-data
+fingerprint. The artifact SHA-256 (model ID) appears in readiness, prediction
+and metric responses. An older unversioned artifact must be rebuilt using
+`python -m src.train`; do not serve it with the new schema.
 
-```bash
-docker build -t complaint-triage .
-docker volume create complaint-triage-v1
-docker run --rm -v complaint-triage-v1:/artifacts \
-  -v "$(pwd)/data:/data:ro" complaint-triage python -m src.train
-docker run --rm -p 127.0.0.1:8000:8000 \
-  -v complaint-triage-v1:/artifacts:ro complaint-triage
-```
-
-`/health` checks liveness; `/ready` verifies the trusted model can load.
-`/metrics` serves saved evaluation results, not live monitoring. Requests reject
-blank, oversized narratives and invalid top-k values. The 0.35 threshold is
-a historical heuristic, not a calibrated risk guarantee.
+See [Model-serving and release lifecycle](docs/service_lifecycle.md) for
+container training, loopback-only serving, smoke testing, failure recovery and
+rollback. `/health` is liveness; `/ready` requires a validated inference-capable
+artifact. `/metrics` returns the evaluation metrics from the loaded artifact,
+not runtime monitoring or an independently editable JSON file. The 0.35
+threshold remains an uncalibrated historical heuristic.
 
 Offline API contract checks use a synthetic fixture:
 `python -m unittest discover -s tests -p "test_api_contract.py" -v`.

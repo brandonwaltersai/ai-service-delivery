@@ -5,6 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient
 
+from scripts.smoke_service import MACRO_F1_FLOOR
 from src.app import app
 
 client = TestClient(app)
@@ -51,3 +52,8 @@ def test_metrics_endpoint():
     body = r.json()
     assert body["n_classes"] == 9
     assert body["model_macro_f1"] > body["baseline_macro_f1"]
+    # Bounded regression floor, not a production accuracy guarantee.
+    assert body["model_macro_f1"] >= MACRO_F1_FLOOR
+    assert body["model_id"] == client.get("/ready").json()["model_id"]
+    prediction = client.post("/predict", json={"narrative": "home mortgage"})
+    assert prediction.json()["model_id"] == body["model_id"]
