@@ -3,8 +3,10 @@ import unittest
 
 import joblib
 import numpy as np
+import pandas as pd
 
-from scripts.assess_reliability import ece, fit_temperature, model, rescale, selective, threshold_for_accuracy
+from scripts.assess_reliability import (
+    CRITERIA, ece, fit_temperature, model, rescale, selective, threshold_for_accuracy, unknown_category)
 from src.train import MODEL_PATH
 
 
@@ -35,6 +37,21 @@ class AssessmentTests(unittest.TestCase):
         truth = rescale(rng.dirichlet(np.ones(3), 20000), 1)
         target = np.array([rng.choice(3, p=row) for row in truth])
         self.assertAlmostEqual(fit_temperature(rescale(truth, 2), target), 0.5, delta=0.03)
+
+    def test_unknown_category_separates_lookalikes_from_unfamiliar_text(self):
+        words = {"card": "card purchase merchant limit statement reward",
+                 "loan": "loan house escrow deed appraisal closing",
+                 "card_lookalike": "card purchase merchant limit statement reward",
+                 "unfamiliar": "otter pebble river moss heron willow"}
+        frame = pd.DataFrame([{"label": k, "narrative": v} for k, v in words.items() for _ in range(40)])
+        result = unknown_category(frame[frame["label"] != "card_lookalike"], frame)
+        self.assertEqual(result["per_category"]["unfamiliar"], {"n": 40, "flagged": 1.0, "accepted_at_or_above_0.90": 0})
+        self.assertEqual(result["per_category"]["card"]["n"], 40)
+        lookalike = unknown_category(frame[frame["label"] != "unfamiliar"], frame[frame["label"] == "card_lookalike"])
+        self.assertLess(lookalike["flagged_rate"], 1.0)
+
+    def test_unknown_category_uses_the_existing_out_of_place_mark(self):
+        self.assertEqual(CRITERIA["unknown_category_flagged_min"], CRITERIA["ood_flagged_min"])
 
 
 if __name__ == "__main__":

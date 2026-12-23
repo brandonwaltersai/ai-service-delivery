@@ -7,7 +7,8 @@
     "ece_max": 0.05,
     "accepted_accuracy_min": 0.9,
     "class_f1_min": 0.6,
-    "ood_flagged_min": 0.9
+    "ood_flagged_min": 0.9,
+    "unknown_category_flagged_min": 0.9
   },
   "checks": {
     "partition_integrity": true,
@@ -16,7 +17,8 @@
     "calibration": true,
     "accepted_accuracy_at_current_threshold": true,
     "class_level": true,
-    "ood_escalation": true
+    "ood_escalation": true,
+    "unknown_category": false
   },
   "macro_f1": 0.7886,
   "partition": {
@@ -227,6 +229,57 @@
       "flagged": 3,
       "flagged_by_confidence_alone": 3,
       "max_accepted_confidence": 0.9538
+    }
+  },
+  "unknown_category": {
+    "n": 16513,
+    "flagged_rate": 0.5608,
+    "per_category": {
+      "Checking or savings account": {
+        "n": 3181,
+        "flagged": 0.4052,
+        "accepted_at_or_above_0.90": 979
+      },
+      "Credit card": {
+        "n": 3316,
+        "flagged": 0.5329,
+        "accepted_at_or_above_0.90": 655
+      },
+      "Credit reporting": {
+        "n": 379,
+        "flagged": 0.6174,
+        "accepted_at_or_above_0.90": 68
+      },
+      "Debt collection": {
+        "n": 4750,
+        "flagged": 0.7002,
+        "accepted_at_or_above_0.90": 537
+      },
+      "Money transfer/virtual currency": {
+        "n": 1518,
+        "flagged": 0.2951,
+        "accepted_at_or_above_0.90": 650
+      },
+      "Mortgage": {
+        "n": 1173,
+        "flagged": 0.7374,
+        "accepted_at_or_above_0.90": 75
+      },
+      "Payday/title/personal loan": {
+        "n": 656,
+        "flagged": 0.628,
+        "accepted_at_or_above_0.90": 96
+      },
+      "Student loan": {
+        "n": 630,
+        "flagged": 0.6571,
+        "accepted_at_or_above_0.90": 78
+      },
+      "Vehicle loan or lease": {
+        "n": 910,
+        "flagged": 0.556,
+        "accepted_at_or_above_0.90": 175
+      }
     }
   },
   "failures": {
