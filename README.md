@@ -74,6 +74,7 @@ tests/
 docs/
   results.md     full evaluation results
   model_card.md  scope, limitations, governance notes
+  reliability_assessment.md  calibration, risk vs. coverage, failure analysis
 data/
   complaints_clean.csv   the actual cleaned dataset used, before the 80/20 split (public-domain data)
 ```

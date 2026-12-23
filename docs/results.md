@@ -6,7 +6,7 @@ dataset (10,238 train / 2,560 test). Full run: `python -m src.train`.
 | Metric | Baseline (majority class) | Model |
 |---|---:|---:|
 | Macro F1 | 0.042 | **0.760** |
-| Weighted F1 | — | **0.794** |
+| Weighted F1 | — | **0.795** |
 
 ## Per-class F1
 
@@ -19,7 +19,7 @@ dataset (10,238 train / 2,560 test). Full run: `python -m src.train`.
 | Checking or savings account | 0.767 | 0.801 | 0.783 | 316 |
 | Credit card | 0.784 | 0.755 | 0.769 | 384 |
 | Money transfer/virtual currency | 0.737 | 0.778 | 0.757 | 162 |
-| Vehicle loan or lease | 0.648 | 0.655 | 0.651 | 117 |
+| Vehicle loan or lease | 0.648 | 0.655 | 0.651 | 87 |
 | Payday/title/personal loan | 0.451 | 0.533 | **0.489** | 60 |
 
 ## Reading the numbers
@@ -45,7 +45,9 @@ python -m src.train       # trains + writes model bundle and offline metrics JSO
 python -m pytest tests/ -v
 ```
 
-The table above preserves the original evaluation. A 2026-12-22 local repeat
+The table above preserves the original evaluation, with two corrections: vehicle
+loan support is 87, not 117 (the classes must sum to 2,560), and weighted F1
+0.7949 rounds to 0.795. A 2026-12-22 local repeat
 on the tracked dataset reproduced macro F1 0.7603, weighted F1 0.7949 and
 majority baseline 0.0422 before and after artifact changes. See
 [service lifecycle](service_lifecycle.md) for the measured run and its limits.
