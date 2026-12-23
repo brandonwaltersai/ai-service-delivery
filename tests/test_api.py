@@ -51,3 +51,8 @@ def test_metrics_endpoint():
     body = r.json()
     assert body["n_classes"] == 9
     assert body["model_macro_f1"] > body["baseline_macro_f1"]
+    # Bounded regression floor, not a production accuracy guarantee.
+    assert body["model_macro_f1"] >= 0.75
+    assert body["model_id"] == client.get("/ready").json()["model_id"]
+    prediction = client.post("/predict", json={"narrative": "home mortgage"})
+    assert prediction.json()["model_id"] == body["model_id"]

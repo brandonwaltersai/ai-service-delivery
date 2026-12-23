@@ -39,8 +39,13 @@ dataset (10,238 train / 2,560 test). Full run: `python -m src.train`.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.data_prep   # rebuilds data/complaints_clean.csv from the raw sample
-python -m src.train       # trains + writes docs/eval_metrics.json
+pip install -r requirements-dev.txt
+## Cleaned dataset is tracked; raw sample is not included.
+python -m src.train       # trains + writes model bundle and offline metrics JSON
 python -m pytest tests/ -v
 ```
+
+The table above preserves the original evaluation. A 2026-12-22 local repeat
+on the tracked dataset reproduced macro F1 0.7603, weighted F1 0.7949 and
+majority baseline 0.0422 before and after artifact changes. See
+[service lifecycle](service_lifecycle.md) for the measured run and its limits.

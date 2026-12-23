@@ -1,30 +1,26 @@
 """Complaint triage API. This is a routing aid, not an automated decision system."""
-import json
 import logging
 import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List
 
-import joblib
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from src.artifacts import load_artifact, probabilities
+
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
-METRICS_PATH = Path(os.environ.get("TRIAGE_METRICS_PATH", ROOT / "docs" / "eval_metrics.json"))
 LOW_CONFIDENCE_THRESHOLD = 0.35
 MAX_TEXT_LENGTH = 20_000
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Complaint Triage Service", version="1.1.0")
+app = FastAPI(title="Complaint Triage Service", version="1.2.0")
 
 @lru_cache(maxsize=1)
 def get_model():
     # Only load locally produced/trusted artifacts. joblib is not safe for untrusted uploads.
-    bundle = joblib.load(MODEL_PATH)
-    if not isinstance(bundle, dict) or not hasattr(bundle.get("pipeline"), "predict_proba"):
-        raise ValueError("Invalid model artifact")
-    return bundle
+    return load_artifact(MODEL_PATH)
 
 def require_model():
     try:
@@ -55,6 +51,7 @@ class PredictResponse(BaseModel):
     confidence: float
     top_k: List[RankedLabel]
     low_confidence: bool
+    model_id: str
 
 @app.get("/health")
 def health():
@@ -64,22 +61,23 @@ def health():
 
 @app.get("/ready")
 def ready():
-    require_model()
-    return {"status": "ready"}
+    bundle = require_model()
+    return {"status": "ready", "model_id": bundle["model_id"]}
 
 @app.get("/metrics")
 def metrics() -> Dict:
-    """Stored evaluation metrics, not runtime telemetry."""
-    try:
-        return json.loads(METRICS_PATH.read_text())
-    except (OSError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail="Evaluation metrics unavailable") from exc
+    """Stored evaluation metrics for the loaded model, not runtime telemetry."""
+    bundle = require_model()
+    return {**bundle["metrics"], "model_id": bundle["model_id"],
+            "dataset_sha256": bundle["dataset_sha256"],
+            "sklearn_version": bundle["sklearn_version"]}
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
-    pipeline = require_model()["pipeline"]
+    bundle = require_model()
+    pipeline = bundle["pipeline"]
     try:
-        proba = pipeline.predict_proba([req.narrative])[0]
+        proba = probabilities(pipeline, req.narrative)
         ranked = sorted(zip(pipeline.classes_, proba), key=lambda x: x[1], reverse=True)
         predicted_label, confidence = ranked[0]
         return PredictResponse(
@@ -88,6 +86,7 @@ def predict(req: PredictRequest):
             top_k=[RankedLabel(label=str(label), confidence=round(float(prob), 4))
                    for label, prob in ranked[:req.top_k]],
             low_confidence=bool(confidence < LOW_CONFIDENCE_THRESHOLD),
+            model_id=bundle["model_id"],
         )
     except Exception as exc:
         logger.error("Inference failed (%s)", type(exc).__name__)

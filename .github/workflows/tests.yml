@@ -14,9 +14,46 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Install pinned dependencies
+        run: pip install -r requirements-dev.txt
       - name: Train model
         run: python -m src.train
       - name: Run tests
         run: python -m pytest tests/ -v
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build reference image
+        run: docker build -t triage-ci .
+      - name: Train release inside image
+        run: |
+          mkdir -p releases/candidate releases/missing
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD/data:/data:ro" -v "$PWD/releases/candidate:/artifacts" \
+            triage-ci python -m src.train
+          chmod a+r releases/candidate/triage_model.joblib
+      - name: Verify serve, failure and recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f triage-smoke >/dev/null 2>&1 || true' EXIT
+          export NO_PROXY=127.0.0.1,localhost
+          export no_proxy="$NO_PROXY"
+          id=$(sha256sum releases/candidate/triage_model.joblib | cut -d' ' -f1)
+          start() {
+            docker run -d --name triage-smoke --read-only -p 127.0.0.1:8000:8000 \
+              -v "$PWD/releases/$1:/artifacts:ro" triage-ci
+          }
+          start candidate
+          test "$(docker exec triage-smoke id -u)" = 10001
+          python scripts/smoke_service.py --expected-id "$id"
+          docker rm -f triage-smoke
+          start missing
+          python scripts/smoke_service.py --unavailable
+          docker rm -f triage-smoke
+          start candidate
+          python scripts/smoke_service.py --expected-id "$id"
