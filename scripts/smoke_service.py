@@ -3,7 +3,7 @@ import argparse
 import json
 import statistics
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
@@ -23,7 +23,8 @@ def smoke(base, unavailable=False, expected_id=None, requests=20):
             status, _ = request(base, "/health")
             if status == 200:
                 break
-        except (URLError, TimeoutError):
+        # A container port may be published before uvicorn accepts requests.
+        except OSError:
             pass
         time.sleep(1)
     else:

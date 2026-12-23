@@ -40,7 +40,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'docker rm -f triage-smoke >/dev/null 2>&1 || true' EXIT
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then docker logs triage-smoke || true; fi
+            docker rm -f triage-smoke >/dev/null 2>&1 || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          docker image inspect --format '{{.Id}}' triage-ci
           export NO_PROXY=127.0.0.1,localhost
           export no_proxy="$NO_PROXY"
           id=$(sha256sum releases/candidate/triage_model.joblib | cut -d' ' -f1)
