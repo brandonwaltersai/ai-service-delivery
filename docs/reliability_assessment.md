@@ -6,8 +6,11 @@ classifier at main commit `672df34`. Assessment only: the model, API and
 [`reliability_assessment.json`](reliability_assessment.json).
 
 ```bash
-python -m scripts.assess_reliability --out docs/reliability_assessment.json
+python -m scripts.assess_reliability
 ```
+
+The JSON and the results below record the original assessment at 0.35. The
+script reads the service threshold, so running it now reports 0.54.
 
 ## Shared evaluation standard
 
@@ -80,6 +83,23 @@ training row with cosine similarity of at least 0.90. Without them macro F1 is
 - Identical code and data gave container macro F1 of 0.7603 in CI run
   51211900951 and 0.7607 in run 51213222407. The cause is not established. The
   difference is far below the sampling interval above.
+
+## Follow-up: threshold raised to 0.54
+
+The owner approved the higher review load on 2026-12-22. 0.54 is the 0.5389
+value derived from training rows, rounded. The model is unchanged.
+
+| Measure on the same split | 0.35 | 0.54 |
+|---|---:|---:|
+| Accepted automatically | 83.9% | 59.8% |
+| Accuracy when accepted | 84.8% | 90.01% |
+| Errors caught | 37.8% | 70.9% |
+| Errors accepted without review | 327 | 153 |
+| Payday loans sent to review | 41.7% | 76.7% |
+
+Accepted accuracy now meets the 90% criterion, but only just: treat it as
+about 90%, not a guarantee. Calibration and the weakest-class check still
+fail. The recipe (0.571) and German (0.936) probes are still accepted.
 
 ## Disposition
 

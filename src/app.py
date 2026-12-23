@@ -12,10 +12,12 @@ from src.artifacts import load_artifact, probabilities
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
-LOW_CONFIDENCE_THRESHOLD = 0.35
+# Selected on out-of-fold training predictions for 90% accepted accuracy;
+# see docs/reliability_assessment.md. Re-derive if scores are ever rescaled.
+LOW_CONFIDENCE_THRESHOLD = 0.54
 MAX_TEXT_LENGTH = 20_000
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Complaint Triage Service", version="1.2.0")
+app = FastAPI(title="Complaint Triage Service", version="1.3.0")
 
 @lru_cache(maxsize=1)
 def get_model():

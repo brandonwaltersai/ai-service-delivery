@@ -52,7 +52,7 @@ retraining/monitoring.
 | Full 7GB source file wouldn't fit/wasn't needed | High (known going in) | Byte-range HTTP sampling instead of full download — 131K rows from 3 file regions rather than one contiguous (and time-biased) slice |
 | Class imbalance (credit reporting dwarfs other categories) | High | Capped majority classes at 3,000 examples during cleaning, used class-balanced weighting in the model |
 | Small classes would underperform silently | Medium — realized | Confirmed in evaluation: Payday/title/personal loan (302 raw examples) scored F1 0.49 vs. Mortgage's 0.93. Documented in the model card as a known limitation with a stated fix (more data or a rule-based fallback), not smoothed over in the top-line metric |
-| Model overconfidence on bad input | Medium | `low_confidence` flag (threshold 0.35) built into the API response by design, not bolted on after |
+| Model overconfidence on bad input | Medium | `low_confidence` flag (threshold 0.35 at delivery, 0.54 since 2026-12-22) built into the API response by design, not bolted on after |
 
 ## Outcome
 

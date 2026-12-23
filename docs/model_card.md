@@ -48,8 +48,8 @@ why majority-class guessing scores so low). Full per-class breakdown: `docs/resu
 - Uses published CFPB data, which is subject to upstream redaction.
   Application-level PII detection/redaction is not implemented; residual privacy
   risks remain. Do not submit sensitive personal information.
-- `low_confidence` flag (threshold 0.35) is an uncalibrated heuristic; measured, it
-  catches 38% of errors ([reliability assessment](reliability_assessment.md)).
+- `low_confidence` flag (threshold 0.54) sends about 40% of complaints to review
+  and catches 71% of errors on the existing split ([reliability assessment](reliability_assessment.md)).
   It is intended to route to a human rather than silently misrouting — mirrors the escalation-gate
   pattern in the `rag-capstone-qa` project. Triage suggestions below
   threshold should not be auto-actioned.

@@ -54,7 +54,7 @@ actually delivered — charter, milestones, risk log: [`docs/delivery_case_study
 ## What this demonstrates
 
 Same governance instinct as [`rag-capstone-qa`](https://github.com/brandonwaltersai/rag-capstone-qa):
-a `low_confidence` flag on every prediction (threshold 0.35) means weak
+a `low_confidence` flag on every prediction (threshold 0.54) means weak
 routing decisions get surfaced for human review instead of silently acted
 on. The model card documents exactly where the classifier is weakest
 (the smallest class, by training volume) rather than only reporting the
@@ -99,8 +99,8 @@ See [Model-serving and release lifecycle](docs/service_lifecycle.md) for
 container training, loopback-only serving, smoke testing, failure recovery and
 rollback. `/health` is liveness; `/ready` requires a validated inference-capable
 artifact. `/metrics` returns the evaluation metrics from the loaded artifact,
-not runtime monitoring or an independently editable JSON file. The 0.35
-threshold remains an uncalibrated historical heuristic.
+not runtime monitoring or an independently editable JSON file. The 0.54
+threshold was measured on the existing split; confidence itself is uncalibrated.
 
 Offline API contract checks use a synthetic fixture:
 `python -m unittest discover -s tests -p "test_api_contract.py" -v`.
