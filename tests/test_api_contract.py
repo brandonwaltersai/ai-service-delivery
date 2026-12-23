@@ -62,8 +62,16 @@ class APIContractTests(unittest.TestCase):
         self.train_fixture()
         for confidence, flagged in ((0.5399, True), (0.54, False)):
             with patch.object(service, "probabilities", return_value=[confidence, 1 - confidence]):
-                body = self.client.post("/predict", json={"narrative": "home loan"}).json()
+                body = self.client.post("/predict", json={"narrative": "home loan card fraud charge"}).json()
             self.assertEqual((body["confidence"], body["low_confidence"]), (confidence, flagged))
+    def test_few_known_words_go_to_review_despite_confidence(self):
+        self.train_fixture()
+        # Repeats and unknown words do not count towards the minimum of five.
+        for text, known, flagged in (("home loan card fraud fraud zzqx", 4, True),
+                                     ("home loan card fraud charge", 5, False)):
+            with patch.object(service, "probabilities", return_value=[0.99, 0.01]):
+                body = self.client.post("/predict", json={"narrative": text}).json()
+            self.assertEqual((body["known_words"], body["low_confidence"]), (known, flagged))
     def test_corrupt_artifact_not_ready(self):
         self.path.write_bytes(b"invalid artifact")
         self.assertEqual(self.client.get("/ready").status_code, 503)

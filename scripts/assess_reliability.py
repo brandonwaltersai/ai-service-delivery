@@ -19,7 +19,8 @@ from sklearn.metrics import f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.pipeline import Pipeline
 
-from src.app import LOW_CONFIDENCE_THRESHOLD
+from src.app import LOW_CONFIDENCE_THRESHOLD, MIN_KNOWN_WORDS
+from src.artifacts import known_words
 from src.train import DATA_PATH, RANDOM_SEED
 
 CRITERIA = {
@@ -55,6 +56,39 @@ OOD = {
         "Mon pret immobilier a ete refuse sans explication.",
         "Die Bank hat mein Konto ohne Grund gesperrt."],
 }
+
+# Written after the known-word rule was fixed and before it was measured.
+FRESH_OOD = {
+    "one_familiar_word": [
+        "Meine Kreditkarte wurde gestohlen und die Bank antwortet nicht.",
+        "Der Kredit wurde abgelehnt, niemand erklaert warum.",
+        "Il mio mortgage non funziona e nessuno risponde.",
+        "The otter balanced a pebble beside the frozen mortgage pond.",
+        "Knitting needles, yarn, buttons, and a student sweater."],
+    "longer_off_topic": [
+        "We went to the bank of the river, sat down, and paid attention to the birds before the rain started.",
+        "My sister sent me a letter from Italy about the food, the weather, and the people she met on the trip.",
+        "The school asked every student to bring a report on whales, with pictures and a short account of their habitat.",
+        "The company picnic was moved to Friday because the park was closed, and everyone received a free shirt.",
+        "The old car made a strange noise every time I turned left, so I sold it to a collector last month."],
+}
+
+
+def reviewable(pipeline, texts, conf):
+    """Confidence as the service gate sees it: zero when too few words are known."""
+    known = np.array([known_words(pipeline, text) for text in texts])
+    return np.where(known < MIN_KNOWN_WORDS, 0.0, conf)
+
+
+def probe(pipeline, groups):
+    result = {}
+    for group, texts in groups.items():
+        conf = pipeline.predict_proba(texts).max(1)
+        flagged = reviewable(pipeline, texts, conf) < LOW_CONFIDENCE_THRESHOLD
+        result[group] = {"n": len(texts), "flagged": int(flagged.sum()),
+                         "flagged_by_confidence_alone": int((conf < LOW_CONFIDENCE_THRESHOLD).sum()),
+                         "max_accepted_confidence": round(float(conf[~flagged].max()), 4) if (~flagged).any() else None}
+    return result
 
 
 def model():
@@ -123,6 +157,7 @@ def assess():
     proba = pipe.predict_proba(test["narrative"])
     pred, y = classes[proba.argmax(1)], test["label"].to_numpy()
     conf, correct = proba.max(1), pred == y
+    gated = reviewable(pipe, test["narrative"], conf)
     base = macro(y, pred)
 
     # Partition integrity: repeated templates across the split.
@@ -162,23 +197,19 @@ def assess():
     calibration = {"ece": round(ece(conf, correct), 4), "mean_confidence": round(float(conf.mean()), 4),
                    "accuracy": round(float(correct.mean()), 4), "temperature": round(temperature, 4),
                    "ece_after_temperature": round(ece(scaled, correct), 4)}
-    selection = {"current": selective(conf, correct, LOW_CONFIDENCE_THRESHOLD),
+    selection = {"current": selective(gated, correct, LOW_CONFIDENCE_THRESHOLD),
+                 "confidence_alone": selective(conf, correct, LOW_CONFIDENCE_THRESHOLD),
                  "for_target_accuracy": selective(conf, correct, cutoff) if cutoff is not None else None,
                  "curve": [selective(conf, correct, t) for t in (0, .2, .3, .4, .5, .6, .7, .8)]}
 
-    accepted = conf >= LOW_CONFIDENCE_THRESHOLD
+    accepted = gated >= LOW_CONFIDENCE_THRESHOLD
     f1s = f1_score(y, pred, average=None, labels=classes)
     per_class = {c: {"f1": round(float(f), 4), "support": int((y == c).sum()),
                      "flagged": round(float((~accepted[y == c]).mean()), 4),
                      "accepted_recall": round(float(correct[(y == c) & accepted].mean()), 4)}
                  for c, f in zip(classes, f1s)}
 
-    ood, flagged = {}, []
-    for group, texts in OOD.items():
-        c = pipe.predict_proba(texts).max(1)
-        flagged.extend(c < LOW_CONFIDENCE_THRESHOLD)
-        ood[group] = {"n": len(texts), "flagged": int((c < LOW_CONFIDENCE_THRESHOLD).sum()),
-                      "max_confidence": round(float(c.max()), 4)}
+    ood, fresh = probe(pipe, OOD), probe(pipe, FRESH_OOD)
 
     wrong = ~correct
     failures = {"errors": int(wrong.sum()), "accepted_errors": int((wrong & accepted).sum()),
@@ -187,7 +218,7 @@ def assess():
                 "top_pairs": [{"true": t, "predicted": p, "n": n} for (t, p), n in
                               Counter(zip(y[wrong], pred[wrong])).most_common(6)]}
 
-    rate = float(np.mean(flagged))
+    rate = sum(g["flagged"] for g in ood.values()) / sum(g["n"] for g in ood.values())
     checks = {
         "partition_integrity": abs(base - clean) <= CRITERIA["leakage_macro_f1_effect_max"],
         "split_reproducibility": min(seeds.values()) >= CRITERIA["split_seed_macro_f1_min"],
@@ -204,7 +235,8 @@ def assess():
                                 "split_seeds": seeds},
             "later_id": {"macro_f1": round(later, 4), "n_test": len(new)},
             "calibration": calibration, "selective": selection, "per_class": per_class,
-            "ood": {**ood, "flagged_rate": round(rate, 4)}, "failures": failures}
+            "ood": {**ood, "flagged_rate": round(rate, 4)},
+            "fresh_ood": fresh, "failures": failures}
 
 
 if __name__ == "__main__":

@@ -10,7 +10,8 @@ python -m scripts.assess_reliability
 ```
 
 The JSON and the results below record the original assessment at 0.35. The
-script reads the service threshold, so running it now reports 0.54.
+script reads the service threshold, so running it now reports the current
+escalation rules, not these figures.
 
 ## Shared evaluation standard
 
@@ -100,6 +101,33 @@ value derived from training rows, rounded. The model is unchanged.
 Accepted accuracy now meets the 90% criterion, but only just: treat it as
 about 90%, not a guarantee. Calibration and the weakest-class check still
 fail. The recipe (0.571) and German (0.936) probes are still accepted.
+
+## Follow-up: minimum of 5 known words
+
+A complaint is now also flagged when it contains fewer than 5 distinct
+non-stop words from the model vocabulary, whatever its confidence. Responses
+include `known_words` so a reviewer can see why.
+
+The cutoff was chosen on out-of-fold training predictions. Accepted
+complaints below 5 known words were 59% correct (22 rows), worse than the 64%
+for complaints already sent to review. At a cutoff of 6 they were 71%
+correct (41 rows). Those counts are small.
+
+| Measure | 0.54 alone | With 5 known words |
+|---|---:|---:|
+| Original probes flagged | 19 of 21 | 21 of 21 |
+| Fresh probes, one familiar word | 1 of 5 | 5 of 5 |
+| Fresh probes, longer off-topic text | 4 of 5 | 4 of 5 |
+| Accepted automatically (evaluation split) | 59.8% | 59.4% |
+| Accuracy when accepted | 90.01% | 90.13% |
+| Errors accepted without review | 153 | 150 |
+
+The rule was prompted by two of the original probes, so the fresh ones,
+written before measurement, are the fairer test. On real complaints the effect
+is small: 12 more reviews, 3 of them errors. It does not detect longer
+off-topic text that uses familiar words; one such probe was accepted at 0.76.
+The evaluation split has now informed several reports, so further changes need
+new data for an unbiased estimate.
 
 ## Disposition
 
