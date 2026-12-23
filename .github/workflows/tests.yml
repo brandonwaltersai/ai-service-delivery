@@ -20,3 +20,26 @@ jobs:
         run: python -m src.train
       - name: Run tests
         run: python -m pytest tests/ -v
+      - name: Record training evidence
+        run: |
+          cat docs/eval_metrics.json
+          pip freeze
+          sha256sum data/complaints_clean.csv models/triage_model.joblib docs/eval_metrics.json
+      - name: Container lifecycle smoke
+        run: |
+          set -eu
+          docker build -t triage-ci .
+          docker volume create triage-ci
+          trap 'docker rm -f triage-ci-api 2>/dev/null || true; docker volume rm triage-ci' EXIT
+          docker run --rm -v triage-ci:/artifacts -v "$PWD/data:/data:ro" triage-ci python -m src.train
+          test "$(docker run --rm triage-ci id -u)" = 10001
+          docker run --rm -v triage-ci:/artifacts:ro triage-ci sha256sum /artifacts/triage_model.joblib /artifacts/eval_metrics.json
+          docker run -d --name triage-ci-api -p 127.0.0.1:8000:8000 -v triage-ci:/artifacts:ro triage-ci
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/ready
+          curl --fail http://127.0.0.1:8000/health
+          curl --fail http://127.0.0.1:8000/metrics
+          curl --fail -H 'Content-Type: application/json' -d '{"narrative":"mortgage payment foreclosure"}' http://127.0.0.1:8000/predict
+          docker rm -f triage-ci-api
+          docker run -d --name triage-ci-api -p 127.0.0.1:8000:8000 triage-ci
+          curl --retry 20 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/ready)" = 503
