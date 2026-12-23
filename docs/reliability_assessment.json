@@ -1,0 +1,245 @@
+{
+  "dataset_sha256": "5275b894f17e525b5e35b1c5d7f2910f2831b6b12677386ef5b3c093d4465da9",
+  "criteria": {
+    "leakage_macro_f1_effect_max": 0.01,
+    "split_seed_macro_f1_min": 0.75,
+    "later_id_macro_f1_min": 0.75,
+    "ece_max": 0.05,
+    "accepted_accuracy_min": 0.9,
+    "class_f1_min": 0.6,
+    "ood_flagged_min": 0.9
+  },
+  "checks": {
+    "partition_integrity": true,
+    "split_reproducibility": true,
+    "later_id_performance": true,
+    "calibration": false,
+    "accepted_accuracy_at_current_threshold": false,
+    "class_level": false,
+    "ood_escalation": true
+  },
+  "macro_f1": 0.7603,
+  "partition": {
+    "near_duplicate_test_rows": 176,
+    "share": 0.0688,
+    "accuracy_near_duplicates": 0.9091,
+    "accuracy_others": 0.7861,
+    "macro_f1_without_them": 0.7524,
+    "macro_f1_effect": 0.0079
+  },
+  "reproducibility": {
+    "bootstrap_95": [
+      0.7381,
+      0.78
+    ],
+    "split_seeds": {
+      "0": 0.7636,
+      "1": 0.7626,
+      "2": 0.7691,
+      "3": 0.7646,
+      "4": 0.7672
+    }
+  },
+  "later_id": {
+    "macro_f1": 0.7651,
+    "n_test": 2560
+  },
+  "calibration": {
+    "ece": 0.1796,
+    "mean_confidence": 0.615,
+    "accuracy": 0.7945,
+    "temperature": 0.5815,
+    "ece_after_temperature": 0.0445
+  },
+  "selective": {
+    "current": {
+      "threshold": 0.35,
+      "coverage": 0.8391,
+      "accepted_accuracy": 0.8478,
+      "flagged_accuracy": 0.517,
+      "errors_caught": 0.3783
+    },
+    "for_target_accuracy": {
+      "threshold": 0.5389,
+      "coverage": 0.6004,
+      "accepted_accuracy": 0.8998,
+      "flagged_accuracy": 0.6364,
+      "errors_caught": 0.7072
+    },
+    "curve": [
+      {
+        "threshold": 0.0,
+        "coverage": 1.0,
+        "accepted_accuracy": 0.7945,
+        "flagged_accuracy": null,
+        "errors_caught": 0.0
+      },
+      {
+        "threshold": 0.2,
+        "coverage": 0.9848,
+        "accepted_accuracy": 0.8021,
+        "flagged_accuracy": 0.3077,
+        "errors_caught": 0.0513
+      },
+      {
+        "threshold": 0.3,
+        "coverage": 0.9035,
+        "accepted_accuracy": 0.8297,
+        "flagged_accuracy": 0.4656,
+        "errors_caught": 0.251
+      },
+      {
+        "threshold": 0.4,
+        "coverage": 0.775,
+        "accepted_accuracy": 0.8654,
+        "flagged_accuracy": 0.5503,
+        "errors_caught": 0.4924
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 0.6469,
+        "accepted_accuracy": 0.8913,
+        "flagged_accuracy": 0.6173,
+        "errors_caught": 0.6578
+      },
+      {
+        "threshold": 0.6,
+        "coverage": 0.5273,
+        "accepted_accuracy": 0.9178,
+        "flagged_accuracy": 0.657,
+        "errors_caught": 0.789
+      },
+      {
+        "threshold": 0.7,
+        "coverage": 0.4109,
+        "accepted_accuracy": 0.9306,
+        "flagged_accuracy": 0.6996,
+        "errors_caught": 0.8612
+      },
+      {
+        "threshold": 0.8,
+        "coverage": 0.2664,
+        "accepted_accuracy": 0.9516,
+        "flagged_accuracy": 0.7375,
+        "errors_caught": 0.9373
+      }
+    ]
+  },
+  "per_class": {
+    "Checking or savings account": {
+      "f1": 0.7821,
+      "support": 316,
+      "flagged": 0.1899,
+      "accepted_recall": 0.8438
+    },
+    "Credit card": {
+      "f1": 0.7686,
+      "support": 384,
+      "flagged": 0.1771,
+      "accepted_recall": 0.8133
+    },
+    "Credit reporting": {
+      "f1": 0.8192,
+      "support": 600,
+      "flagged": 0.1133,
+      "accepted_recall": 0.8853
+    },
+    "Debt collection": {
+      "f1": 0.79,
+      "support": 600,
+      "flagged": 0.17,
+      "accepted_recall": 0.7851
+    },
+    "Money transfer/virtual currency": {
+      "f1": 0.7568,
+      "support": 162,
+      "flagged": 0.1296,
+      "accepted_recall": 0.8085
+    },
+    "Mortgage": {
+      "f1": 0.93,
+      "support": 240,
+      "flagged": 0.1125,
+      "accepted_recall": 0.9859
+    },
+    "Payday/title/personal loan": {
+      "f1": 0.4812,
+      "support": 60,
+      "flagged": 0.4167,
+      "accepted_recall": 0.6571
+    },
+    "Student loan": {
+      "f1": 0.8597,
+      "support": 111,
+      "flagged": 0.1892,
+      "accepted_recall": 0.9556
+    },
+    "Vehicle loan or lease": {
+      "f1": 0.6552,
+      "support": 87,
+      "flagged": 0.2299,
+      "accepted_recall": 0.791
+    }
+  },
+  "ood": {
+    "no_known_terms": {
+      "n": 5,
+      "flagged": 5,
+      "max_confidence": 0.1825
+    },
+    "off_topic": {
+      "n": 8,
+      "flagged": 7,
+      "max_confidence": 0.5708
+    },
+    "other_complaint": {
+      "n": 5,
+      "flagged": 5,
+      "max_confidence": 0.3477
+    },
+    "non_english": {
+      "n": 3,
+      "flagged": 2,
+      "max_confidence": 0.9358
+    },
+    "flagged_rate": 0.9048
+  },
+  "failures": {
+    "errors": 526,
+    "accepted_errors": 327,
+    "errors_at_or_above_0.80": 33,
+    "true_label_ranked_second": 340,
+    "top_pairs": [
+      {
+        "true": "Debt collection",
+        "predicted": "Credit reporting",
+        "n": 89
+      },
+      {
+        "true": "Credit reporting",
+        "predicted": "Debt collection",
+        "n": 41
+      },
+      {
+        "true": "Credit card",
+        "predicted": "Checking or savings account",
+        "n": 37
+      },
+      {
+        "true": "Checking or savings account",
+        "predicted": "Money transfer/virtual currency",
+        "n": 28
+      },
+      {
+        "true": "Money transfer/virtual currency",
+        "predicted": "Checking or savings account",
+        "n": 26
+      },
+      {
+        "true": "Debt collection",
+        "predicted": "Credit card",
+        "n": 22
+      }
+    ]
+  }
+}

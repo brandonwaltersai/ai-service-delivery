@@ -25,9 +25,9 @@ flag for human review.
   answer.
 
 ## Results
-Macro F1 **0.760** vs. a majority-class baseline of **0.042** (9 balanced
-classes make majority-class guessing close to worthless — this is a real
-lift, not a lenient baseline). Full per-class breakdown: `docs/results.md`.
+Macro F1 **0.760** vs. a majority-class baseline of **0.042** (classes
+range from 302 to 3,000 rows; macro averaging weights them equally, which is
+why majority-class guessing scores so low). Full per-class breakdown: `docs/results.md`.
 
 ## Known limitations
 - **Smallest class underperforms**: Payday/title/personal loan (60 test
@@ -48,8 +48,9 @@ lift, not a lenient baseline). Full per-class breakdown: `docs/results.md`.
 - Uses published CFPB data, which is subject to upstream redaction.
   Application-level PII detection/redaction is not implemented; residual privacy
   risks remain. Do not submit sensitive personal information.
-- `low_confidence` flag (threshold 0.35) is an uncalibrated heuristic intended to route
-  to a human rather than silently misrouting — mirrors the escalation-gate
+- `low_confidence` flag (threshold 0.35) is an uncalibrated heuristic; measured, it
+  catches 38% of errors ([reliability assessment](reliability_assessment.md)).
+  It is intended to route to a human rather than silently misrouting — mirrors the escalation-gate
   pattern in the `rag-capstone-qa` project. Triage suggestions below
   threshold should not be auto-actioned.
 - This is a routing aid, not a determination of complaint validity or
