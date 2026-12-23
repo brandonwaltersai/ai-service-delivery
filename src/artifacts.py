@@ -22,6 +22,13 @@ def probabilities(pipeline, narrative):
     return values[0]
 
 
+def known_words(pipeline, narrative):
+    """Count distinct non-stop words of the narrative in the model vocabulary."""
+    vectorizer = pipeline[0]
+    return len({term for term in vectorizer.build_analyzer()(narrative)
+                if " " not in term and term in vectorizer.vocabulary_})
+
+
 def validate_bundle(bundle):
     if not isinstance(bundle, dict) or bundle.get("schema_version") != SCHEMA_VERSION:
         raise ValueError("Unsupported model artifact schema; retrain")

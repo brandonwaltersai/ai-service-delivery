@@ -54,7 +54,8 @@ actually delivered — charter, milestones, risk log: [`docs/delivery_case_study
 ## What this demonstrates
 
 Same governance instinct as [`rag-capstone-qa`](https://github.com/brandonwaltersai/rag-capstone-qa):
-a `low_confidence` flag on every prediction (threshold 0.54) means weak
+a `low_confidence` flag on every prediction (confidence below 0.54, or
+fewer than 5 known words) means weak
 routing decisions get surfaced for human review instead of silently acted
 on. The model card documents exactly where the classifier is weakest
 (the smallest class, by training volume) rather than only reporting the

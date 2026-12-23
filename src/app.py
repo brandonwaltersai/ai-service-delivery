@@ -8,16 +8,18 @@ from typing import Dict, List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from src.artifacts import load_artifact, probabilities
+from src.artifacts import known_words, load_artifact, probabilities
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = Path(os.environ.get("TRIAGE_MODEL_PATH", ROOT / "models" / "triage_model.joblib"))
 # Selected on out-of-fold training predictions for 90% accepted accuracy;
 # see docs/reliability_assessment.md. Re-derive if scores are ever rescaled.
 LOW_CONFIDENCE_THRESHOLD = 0.54
+# Too little recognized text to trust any score; also selected on training rows.
+MIN_KNOWN_WORDS = 5
 MAX_TEXT_LENGTH = 20_000
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Complaint Triage Service", version="1.3.0")
+app = FastAPI(title="Complaint Triage Service", version="1.4.0")
 
 @lru_cache(maxsize=1)
 def get_model():
@@ -53,6 +55,7 @@ class PredictResponse(BaseModel):
     confidence: float
     top_k: List[RankedLabel]
     low_confidence: bool
+    known_words: int
     model_id: str
 
 @app.get("/health")
@@ -80,6 +83,7 @@ def predict(req: PredictRequest):
     pipeline = bundle["pipeline"]
     try:
         proba = probabilities(pipeline, req.narrative)
+        known = known_words(pipeline, req.narrative)
         ranked = sorted(zip(pipeline.classes_, proba), key=lambda x: x[1], reverse=True)
         predicted_label, confidence = ranked[0]
         return PredictResponse(
@@ -87,7 +91,8 @@ def predict(req: PredictRequest):
             confidence=round(float(confidence), 4),
             top_k=[RankedLabel(label=str(label), confidence=round(float(prob), 4))
                    for label, prob in ranked[:req.top_k]],
-            low_confidence=bool(confidence < LOW_CONFIDENCE_THRESHOLD),
+            low_confidence=bool(confidence < LOW_CONFIDENCE_THRESHOLD or known < MIN_KNOWN_WORDS),
+            known_words=known,
             model_id=bundle["model_id"],
         )
     except Exception as exc:
