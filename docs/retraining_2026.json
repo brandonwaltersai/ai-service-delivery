@@ -1,0 +1,170 @@
+{
+  "candidates": [
+    {
+      "data": "tracked",
+      "rows": 12798,
+      "C": 1,
+      "macro_f1": 0.7363,
+      "ece": 0.1627
+    },
+    {
+      "data": "tracked",
+      "rows": 12798,
+      "C": 3,
+      "macro_f1": 0.7388,
+      "ece": 0.0848
+    },
+    {
+      "data": "tracked",
+      "rows": 12798,
+      "C": 10,
+      "macro_f1": 0.7295,
+      "ece": 0.0354
+    },
+    {
+      "data": "tracked_plus_2026_capped",
+      "rows": 26933,
+      "C": 1,
+      "macro_f1": 0.7662,
+      "ece": 0.1158
+    },
+    {
+      "data": "tracked_plus_2026_capped",
+      "rows": 26933,
+      "C": 3,
+      "macro_f1": 0.7594,
+      "ece": 0.0611
+    },
+    {
+      "data": "tracked_plus_2026_capped",
+      "rows": 26933,
+      "C": 10,
+      "macro_f1": 0.7466,
+      "ece": 0.0309
+    },
+    {
+      "data": "tracked_plus_2026",
+      "rows": 80021,
+      "C": 1,
+      "macro_f1": 0.7779,
+      "ece": 0.0682
+    },
+    {
+      "data": "tracked_plus_2026",
+      "rows": 80021,
+      "C": 3,
+      "macro_f1": 0.7763,
+      "ece": 0.0317
+    },
+    {
+      "data": "tracked_plus_2026",
+      "rows": 80021,
+      "C": 10,
+      "macro_f1": 0.7671,
+      "ece": 0.033
+    },
+    {
+      "data": "2026_only",
+      "rows": 67223,
+      "C": 1,
+      "macro_f1": 0.7806,
+      "ece": 0.072
+    },
+    {
+      "data": "2026_only",
+      "rows": 67223,
+      "C": 3,
+      "macro_f1": 0.7797,
+      "ece": 0.0335
+    },
+    {
+      "data": "2026_only",
+      "rows": 67223,
+      "C": 10,
+      "macro_f1": 0.7759,
+      "ece": 0.0263
+    }
+  ],
+  "validation_rows": 15339,
+  "chosen": {
+    "data": "2026_only",
+    "rows": 67223,
+    "C": 10,
+    "macro_f1": 0.7759,
+    "ece": 0.0263
+  },
+  "training_rows": 82562,
+  "threshold": 0.71,
+  "test_rows": 14870,
+  "test_excluded": {
+    "no_narrative": 603974,
+    "already_tracked": 0,
+    "repeats_tracked_text": 1408,
+    "repeats_within_archive": 400,
+    "unmapped_products": {
+      "Debt or credit management": 142
+    }
+  },
+  "current": {
+    "macro_f1": 0.7382,
+    "accuracy": 0.7714,
+    "ece": 0.1748,
+    "review": {
+      "threshold": 0.54,
+      "coverage": 0.5745,
+      "accepted_accuracy": 0.8778,
+      "flagged_accuracy": 0.6278,
+      "errors_caught": 0.6929
+    },
+    "accepted_errors": 1044,
+    "per_class_f1": {
+      "Checking or savings account": 0.7739,
+      "Credit card": 0.7905,
+      "Credit reporting": 0.4131,
+      "Debt collection": 0.8399,
+      "Money transfer/virtual currency": 0.6537,
+      "Mortgage": 0.9202,
+      "Payday/title/personal loan": 0.5679,
+      "Student loan": 0.8917,
+      "Vehicle loan or lease": 0.7931
+    }
+  },
+  "new": {
+    "macro_f1": 0.7817,
+    "accuracy": 0.807,
+    "ece": 0.0344,
+    "review": {
+      "threshold": 0.71,
+      "coverage": 0.7572,
+      "accepted_accuracy": 0.8972,
+      "flagged_accuracy": 0.5256,
+      "errors_caught": 0.5969
+    },
+    "accepted_errors": 1157,
+    "per_class_f1": {
+      "Checking or savings account": 0.7803,
+      "Credit card": 0.8192,
+      "Credit reporting": 0.5872,
+      "Debt collection": 0.8771,
+      "Money transfer/virtual currency": 0.6712,
+      "Mortgage": 0.9326,
+      "Payday/title/personal loan": 0.632,
+      "Student loan": 0.9105,
+      "Vehicle loan or lease": 0.8249
+    }
+  },
+  "intervals_95": {
+    "macro_f1_gain": [
+      0.0361,
+      0.0508
+    ],
+    "macro_f1": [
+      0.7732,
+      0.7891
+    ],
+    "accepted_accuracy": [
+      0.8913,
+      0.9027
+    ]
+  }
+}
