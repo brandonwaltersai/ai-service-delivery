@@ -1,0 +1,94 @@
+{
+  "model_id": "073b0ecad2eda27f77aecaf65edefde52ebcf036d5f211058355e9fa878cc987",
+  "archives": {
+    "CCDB_Export_15_January_2026_through_February_2026.zip": "437eee7adcc3e4342d1eafd8d716c4ef149e29c6a68c5ce3c379d1dc82c14b22",
+    "CCDB_Export_16_March_2026.zip": "0d337dac973d1fdf874c1d9cd5909502bb29a71334543572f0b1aedcd5a58d24",
+    "CCDB_Export_17_April_2026.zip": "6f2ef5624c1bd76abcf2d39f693a0571c91fc8c08edf4dd7338516a3f913b30c",
+    "CCDB_Export_18_May_2026.zip": "311fe537afac63230d52f41529bb91361ce5a9844d7450866538bb0456bceade",
+    "CCDB_Export_19_June_2026.zip": "3021c8af9eeed4971a92f15be21c7ce08cf3c1337151de255e5b12bf782049df",
+    "CCDB_Export_20_July_2026.zip": "aafebbaaf0962c3d29532411ac2133c01bae830b7ea6ed1931a6e42278437d18"
+  },
+  "product": "Debt or credit management",
+  "n": 1081,
+  "flagged": 564,
+  "flagged_rate": 0.5217,
+  "lower_bound_95": 0.4963,
+  "outcome": "Fail",
+  "accepted_at_or_above_0.90": 264,
+  "accepted_as": {
+    "Debt collection": 256,
+    "Credit reporting": 91,
+    "Credit card": 60,
+    "Payday/title/personal loan": 33,
+    "Mortgage": 28,
+    "Checking or savings account": 22,
+    "Vehicle loan or lease": 11,
+    "Student loan": 8,
+    "Money transfer/virtual currency": 8
+  },
+  "by_archive": {
+    "CCDB_Export_15_January_2026_through_February_2026.zip": {
+      "n": 316,
+      "flagged": 165
+    },
+    "CCDB_Export_16_March_2026.zip": {
+      "n": 200,
+      "flagged": 102
+    },
+    "CCDB_Export_17_April_2026.zip": {
+      "n": 185,
+      "flagged": 97
+    },
+    "CCDB_Export_18_May_2026.zip": {
+      "n": 149,
+      "flagged": 93
+    },
+    "CCDB_Export_19_June_2026.zip": {
+      "n": 142,
+      "flagged": 66
+    },
+    "CCDB_Export_20_July_2026.zip": {
+      "n": 89,
+      "flagged": 41
+    }
+  },
+  "excluded": {
+    "CCDB_Export_15_January_2026_through_February_2026.zip": {
+      "no_narrative": 447,
+      "already_tracked": 0,
+      "repeats_tracked_text": 0,
+      "repeats_within_archive": 5
+    },
+    "CCDB_Export_16_March_2026.zip": {
+      "no_narrative": 200,
+      "already_tracked": 0,
+      "repeats_tracked_text": 1,
+      "repeats_within_archive": 5
+    },
+    "CCDB_Export_17_April_2026.zip": {
+      "no_narrative": 178,
+      "already_tracked": 0,
+      "repeats_tracked_text": 0,
+      "repeats_within_archive": 0
+    },
+    "CCDB_Export_18_May_2026.zip": {
+      "no_narrative": 237,
+      "already_tracked": 0,
+      "repeats_tracked_text": 0,
+      "repeats_within_archive": 0
+    },
+    "CCDB_Export_19_June_2026.zip": {
+      "no_narrative": 225,
+      "already_tracked": 0,
+      "repeats_tracked_text": 0,
+      "repeats_within_archive": 2
+    },
+    "CCDB_Export_20_July_2026.zip": {
+      "no_narrative": 288,
+      "already_tracked": 0,
+      "repeats_tracked_text": 0,
+      "repeats_within_archive": 3
+    }
+  },
+  "repeats_across_archives": 4
+}

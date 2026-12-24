@@ -43,7 +43,8 @@ accuracy on accepted complaints was 88.1%: see
 ## Known limitations
 - **Unknown categories**: when a complaint belongs to a category the model was
   never taught, about 44% are accepted instead of sent to review, many with high
-  confidence ([measurement](retraining_2026.md#adoption-service-version-200)).
+  confidence ([measurement](retraining_2026.md#adoption-service-version-200)). For the
+  one real product it does not cover, 48% were accepted ([result](uncovered_category.md)).
 - **Smallest class underperforms**: Payday/title/personal loan (60 test
   examples) scores F1 0.49 — not enough training signal. In production this
   class needs either more data or a rule-based fallback rather than trusting
