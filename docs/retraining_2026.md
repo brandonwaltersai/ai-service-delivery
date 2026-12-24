@@ -132,7 +132,8 @@ This is a stress test. Real unknown categories are rarer and may look less like 
 known ones, and the threshold was not chosen again for each run. The check was added
 after a first measurement showed the problem, so it records a known weakness rather
 than testing a prediction. "Debt or credit management" complaints, excluded from the
-archives above, are a real example and have not been scored. The model, threshold and
+archives above, are a real example: only 52.2% of 1,081 were flagged
+([result](uncovered_category.md)). The model, threshold and
 API are unchanged.
 
 **Off-topic input is a weaker point than before.** The new model is more
