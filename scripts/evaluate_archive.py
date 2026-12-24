@@ -31,8 +31,8 @@ def read_archive(path):
     return frame[list(COLUMNS)]
 
 
-def select_unseen(archive, seen):
-    """Keep labeled narratives absent from the tracked dataset; count the rest."""
+def screen(archive, seen):
+    """Keep narratives absent from the tracked dataset, labeled or not; count the rest."""
     rows = archive.rename(columns=COLUMNS)
     rows = rows.assign(complaint_id=pd.to_numeric(rows["complaint_id"]),
                        label=rows["product"].map(PRODUCT_MAP), key=normalize(rows["narrative"]))
@@ -47,6 +47,12 @@ def select_unseen(archive, seen):
     drop("already_tracked", rows["complaint_id"].isin(seen["complaint_id"]))
     drop("repeats_tracked_text", rows["key"].isin(normalize(seen["narrative"])))
     drop("repeats_within_archive", rows["key"].duplicated())
+    return rows, excluded
+
+
+def select_unseen(archive, seen):
+    """Keep labeled narratives absent from the tracked dataset; count the rest."""
+    rows, excluded = screen(archive, seen)
     unmapped = rows["label"].isna()
     excluded["unmapped_products"] = {k: int(v) for k, v in rows.loc[unmapped, "product"].value_counts().items()}
     return rows[~unmapped], excluded
